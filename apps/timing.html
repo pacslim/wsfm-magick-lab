@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Astro-Magickal Timing Engine</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/suncalc/1.9.0/suncalc.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg-color:#0d0614;--panel-bg:#160a22;--gold:#d4af37;--gold-light:#f3e5ab;--text-main:#e0d8e8;--accent:#6b4c8a}
+body{background-color:var(--bg-color);background-image:radial-gradient(circle at 50% 0%,#231138 0%,#0d0614 70%);color:var(--text-main);font-family:'Raleway',sans-serif;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+h1,h2,h3,.mystic-font{font-family:'Cinzel',serif}
+.gold-text{background:linear-gradient(to right,#bf953f,#fcf6ba,#b38728,#fbf5b7);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0px 2px 4px rgba(0,0,0,0.5)}
+.panel{background:var(--panel-bg);border:1px solid rgba(212,175,55,0.3);box-shadow:0 8px 32px rgba(0,0,0,0.5),inset 0 0 20px rgba(107,76,138,0.1);position:relative;backdrop-filter:blur(10px);transition:transform 0.3s ease}
+.panel:hover{transform:translateY(-2px)}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;border:1px solid var(--gold);opacity:0.1;margin:4px;pointer-events:none}
+.symbol-large{font-size:4rem;line-height:1;color:var(--gold-light);text-shadow:0 0 20px rgba(212,175,55,0.4);transition:all 0.5s ease}
+.glow-button{background:transparent;border:1px solid var(--gold);color:var(--gold);transition:all 0.3s ease;text-transform:uppercase;letter-spacing:2px}
+.glow-button:hover{background:rgba(212,175,55,0.1);box-shadow:0 0 15px rgba(212,175,55,0.3)}
+.event-banner{animation:pulse-soft 3s infinite alternate;transition:all 0.3s ease}
+@keyframes pulse-soft{0%{opacity:0.85;transform:scale(0.99)}100%{opacity:1;transform:scale(1)}}
+.event-warning{background:linear-gradient(90deg,#4a0000,#800000,#4a0000);border:1px solid #ff4444;box-shadow:0 0 20px rgba(255,0,0,0.2)}
+.event-eclipse{background:linear-gradient(90deg,#1a0b2e,#000000,#1a0b2e);border:1px solid #9d4edd;box-shadow:0 0 20px rgba(157,78,221,0.3)}
+.event-holiday{background:linear-gradient(90deg,#143601,#2d6a4f,#143601);border:1px solid #52b788;box-shadow:0 0 20px rgba(82,183,136,0.3)}
+.event-meteor{background:linear-gradient(90deg,#03045e,#0077b6,#03045e);border:1px solid #90e0ef;box-shadow:0 0 20px rgba(144,224,239,0.3)}
+.stars{position:fixed;top:0;left:0;right:0;bottom:0;z-index:-1;pointer-events:none;background:transparent url('data:image/svg+xml;utf8,<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="4" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23noise)" opacity="0.05"/></svg>')}
+</style>
+</head>
+<body class="p-4 md:p-8 text-sm md:text-base">
+<div class="stars"></div>
+
+<header class="text-center mb-8 mt-2">
+    <h1 class="text-3xl md:text-5xl font-bold gold-text mb-3 tracking-wider">Astro-Magickal Timing</h1>
+    <p class="text-gray-400 max-w-2xl mx-auto font-light">Align your rituals with the celestial currents. Universal planetary hours, lunar phases, gravitational tides, and planetary egregores.</p>
+</header>
+
+<div class="max-w-6xl mx-auto w-full mb-6">
+    <div class="panel rounded-lg p-4 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="flex items-center gap-3">
+            <div id="status-indicator" class="w-3 h-3 rounded-full bg-yellow-500 animate-pulse"></div>
+            <div class="flex flex-col">
+                <span id="location-status" class="font-medium tracking-wide text-gray-300">Awaiting Location...</span>
+                <span id="location-type" class="text-xs text-gray-500 mt-0.5">Initializing GPS/IP</span>
+            </div>
+        </div>
+        <div class="text-xl md:text-2xl mystic-font tracking-widest text-center gold-text" id="live-clock">00:00:00</div>
+        <button onclick="requestLocation()" class="glow-button px-6 py-2 rounded text-xs font-semibold">Sync Location</button>
+    </div>
+</div>
+
+<div id="preparation-container" class="max-w-6xl mx-auto w-full mb-4 flex flex-col gap-3"></div>
+<div id="cosmic-events-container" class="max-w-6xl mx-auto w-full mb-8 flex flex-col gap-3"></div>
+
+<div class="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-3 gap-6 mb-12">
+    <!-- Lunar Current -->
+    <div class="panel rounded-xl p-6 flex flex-col items-center text-center">
+        <h2 class="text-xl mystic-font text-gray-400 mb-6 uppercase tracking-[0.2em]">Lunar Current</h2>
+        <div id="moon-icon" class="symbol-large mb-4">🌑</div>
+        <h3 id="moon-phase-name" class="text-2xl font-bold gold-text mb-1">New Moon</h3>
+        <p id="moon-zodiac" class="text-[0.75rem] text-[#f3e5ab] mb-1 uppercase tracking-widest font-bold">Moon in ...</p>
+        <p id="moon-illumination" class="text-xs text-gray-400 mt-1 uppercase tracking-widest">Illumination: 0%</p>
+        <p id="moon-tide" class="text-[0.65rem] text-[#9d4edd] font-bold uppercase tracking-widest mt-1 mb-4">Tidal Pull: ...</p>
+        <div class="w-full h-px bg-gradient-to-r from-transparent via-[#d4af37] to-transparent opacity-30 mb-6"></div>
+        <div class="text-left w-full flex-grow">
+            <h4 class="text-md mystic-font text-[#f3e5ab] mb-2">Correspondences</h4>
+            <p id="moon-desc" class="text-gray-300 text-sm leading-relaxed font-light">Loading...</p>
+        </div>
+    </div>
+
+    <!-- Planetary Hour -->
+    <div class="panel rounded-xl p-6 flex flex-col items-center text-center relative overflow-hidden">
+        <div id="planet-3d-container" class="absolute top-0 left-0 w-full h-full opacity-40 pointer-events-none z-0"></div>
+        <h2 class="text-xl mystic-font text-gray-400 mb-6 uppercase tracking-[0.2em] relative z-10">Planetary Hour</h2>
+        <div id="planet-icon" class="symbol-large mb-4 text-[#d4af37] relative z-10">☉</div>
+        <h3 id="planet-name" class="text-2xl font-bold gold-text mb-1 relative z-10">Sun</h3>
+        <p id="hour-bounds" class="text-xs text-gray-400 mb-6 tracking-widest uppercase relative z-10">00:00 - 00:00</p>
+        <div class="w-full h-px bg-gradient-to-r from-transparent via-[#d4af37] to-transparent opacity-30 mb-6 relative z-10"></div>
+        <div class="text-left w-full relative z-10 flex-grow">
+            <h4 class="text-md mystic-font text-[#f3e5ab] mb-2">Spheric Influence</h4>
+            <ul id="planet-desc" class="list-disc pl-5 text-gray-300 text-sm space-y-1 font-light"><li>Loading...</li></ul>
+        </div>
+        <div class="mt-4 w-full bg-black/40 rounded p-3 text-xs text-gray-400 border border-white/5 flex justify-between items-center relative z-10">
+            <span>Ruler of the Day:</span>
+            <span id="day-ruler" class="text-[#f3e5ab] font-bold text-sm mystic-font">...</span>
+        </div>
+    </div>
+
+    <!-- Tattva Tide -->
+    <div class="panel rounded-xl p-6 flex flex-col items-center text-center">
+        <h2 class="text-xl mystic-font text-gray-400 mb-6 uppercase tracking-[0.2em]">Tattva Tide</h2>
+        <div id="tattva-svg-container" class="h-24 flex items-center justify-center mb-4"></div>
+        <h3 id="tattva-name" class="text-2xl font-bold gold-text mb-1">Akasha</h3>
+        <p id="tattva-subname" class="text-xs text-gray-400 mb-6 tracking-widest uppercase">Sub: Akasha</p>
+        <div class="w-full h-px bg-gradient-to-r from-transparent via-[#d4af37] to-transparent opacity-30 mb-6"></div>
+        <div class="text-left w-full flex-grow">
+            <h4 class="text-md mystic-font text-[#f3e5ab] mb-2">Elemental Flow</h4>
+            <p id="tattva-desc" class="text-gray-300 text-sm leading-relaxed font-light">Loading...</p>
+        </div>
+        <div class="mt-4 w-full bg-black/40 rounded p-3 text-xs text-gray-400 border border-white/5 flex justify-between items-center">
+            <span>Time in Tide:</span>
+            <span id="tattva-timer" class="text-white font-mono">00:00</span>
+        </div>
+    </div>
+</div>
+
+<!-- Live Magickal Resonance -->
+<div class="max-w-6xl mx-auto w-full mb-12">
+    <div class="panel rounded-xl p-6 text-center border border-[rgba(212,175,55,0.3)] bg-gradient-to-b from-[#1a0b2e] to-[#0d0614] shadow-[0_0_20px_rgba(212,175,55,0.05)]">
+        <h2 class="text-xl mystic-font text-[#f3e5ab] mb-2 tracking-[0.2em] uppercase">Live Magickal Resonance</h2>
+        <p class="text-sm text-gray-400 mb-6 font-light max-w-2xl mx-auto">Analyzing active planetary hours, lunations, gravitational tides, egregores, and cosmic events...</p>
+        <div id="live-resonance-container" class="flex flex-wrap justify-center gap-4">
+            <span class="text-gray-500 italic text-sm">Scanning celestial currents...</span>
+        </div>
+    </div>
+</div>
+
+<!-- Predictive Magickal Planner -->
+<div class="max-w-6xl mx-auto w-full mb-12">
+    <div class="panel rounded-xl p-6 border-t border-t-[rgba(107,76,138,0.6)]">
+        <h2 class="text-xl mystic-font text-center text-gray-400 mb-4 tracking-[0.2em] uppercase">Predictive Magickal Planner</h2>
+        <p class="text-center text-sm text-gray-400 font-light mb-6 max-w-2xl mx-auto">Select a working theme to calculate the next optimal cosmic window (scans next 60 days).</p>
+        <div class="flex flex-col md:flex-row items-center justify-center gap-4">
+            <select id="theme-selector" onchange="calculateBestTime()" class="bg-[#160a22] border border-[#d4af37] text-[#f3e5ab] rounded-lg px-4 py-3 mystic-font outline-none focus:ring-2 focus:ring-[#6b4c8a] w-full md:w-auto min-w-[300px] shadow-lg cursor-pointer">
+                <option value="">-- Select Intention / Theme --</option>
+                <option value="wealth">Wealth, Prosperity & Growth</option>
+                <option value="love">Love, Attraction & Harmony</option>
+                <option value="banishing">Banishing, Binding & Cleansing</option>
+                <option value="healing">Healing & Purification</option>
+                <option value="success">Success, Victory & Power</option>
+                <option value="psychic">Intuition, Divination & Spirits</option>
+                <option value="communication">Communication, Study & Clarity</option>
+                <option value="shadow">Shadow Work & Secrets</option>
+            </select>
+        </div>
+        <div id="planner-result" class="mt-6 hidden flex-col items-center text-center p-6 bg-black/40 rounded-lg border border-white/10 shadow-inner"></div>
+    </div>
+</div>
+
+<!-- Temporal Correspondences (The 8 Panels) -->
+<div class="max-w-6xl mx-auto w-full mb-12">
+    <h2 class="text-xl mystic-font text-center text-gray-400 mb-6 tracking-[0.2em] uppercase">Temporal Correspondences</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="panel rounded-xl p-5 border-t border-t-[rgba(212,175,55,0.4)]">
+            <h4 class="text-[0.65rem] text-gray-500 uppercase tracking-widest mb-1">Day of Week</h4>
+            <h3 id="cycle-day-name" class="text-lg font-bold text-[#f3e5ab] mb-2 mystic-font">...</h3>
+            <p id="cycle-day-desc" class="text-xs text-gray-300 font-light leading-relaxed">Loading...</p>
+        </div>
+        <div class="panel rounded-xl p-5 border-t border-t-[rgba(212,175,55,0.4)]">
+            <h4 class="text-[0.65rem] text-gray-500 uppercase tracking-widest mb-1">Current Month</h4>
+            <h3 id="cycle-month-name" class="text-lg font-bold text-[#f3e5ab] mb-2 mystic-font">...</h3>
+            <p id="cycle-month-desc" class="text-xs text-gray-300 font-light leading-relaxed">Loading...</p>
+        </div>
+        <div class="panel rounded-xl p-5 border-t border-t-[rgba(212,175,55,0.4)]">
+            <h4 class="text-[0.65rem] text-gray-500 uppercase tracking-widest mb-1">Astrological Season</h4>
+            <h3 id="cycle-zodiac-name" class="text-lg font-bold text-[#f3e5ab] mb-2 mystic-font">...</h3>
+            <p id="cycle-zodiac-desc" class="text-xs text-gray-300 font-light leading-relaxed">Loading...</p>
+        </div>
+        <div class="panel rounded-xl p-5 border-t border-t-[rgba(212,175,55,0.4)]">
+            <h4 class="text-[0.65rem] text-gray-500 uppercase tracking-widest mb-1">Universal Numerology</h4>
+            <h3 id="cycle-num-name" class="text-lg font-bold text-[#f3e5ab] mb-2 mystic-font">...</h3>
+            <p id="cycle-num-desc" class="text-[0.7rem] text-gray-300 font-light leading-relaxed whitespace-pre-line">Loading...</p>
+        </div>
+        <div class="panel rounded-xl p-5 border-t border-t-[rgba(212,175,55,0.4)]">
+            <h4 class="text-[0.65rem] text-gray-500 uppercase tracking-widest mb-1">Terrestrial Season</h4>
+            <h3 id="cycle-season-name" class="text-lg font-bold text-[#f3e5ab] mb-2 mystic-font">...</h3>
+            <p id="cycle-season-desc" class="text-[0.75rem] text-gray-300 font-light leading-relaxed">Loading...</p>
+        </div>
+        <div class="panel rounded-xl p-5 border-t border-t-[rgba(212,175,55,0.4)]">
+            <h4 class="text-[0.65rem] text-gray-500 uppercase tracking-widest mb-1">Eastern Zodiac</h4>
+            <h3 id="cycle-eastern-name" class="text-lg font-bold text-[#f3e5ab] mb-2 mystic-font">...</h3>
+            <p id="cycle-eastern-desc" class="text-[0.75rem] text-gray-300 font-light leading-relaxed">Loading...</p>
+        </div>
+        <div class="panel rounded-xl p-5 border-t border-t-[rgba(212,175,55,0.4)]">
+            <h4 class="text-[0.65rem] text-gray-500 uppercase tracking-widest mb-1">Magickal Sect</h4>
+            <h3 id="cycle-sect-name" class="text-lg font-bold text-[#f3e5ab] mb-2 mystic-font">...</h3>
+            <p id="cycle-sect-desc" class="text-[0.75rem] text-gray-300 font-light leading-relaxed">Loading...</p>
+        </div>
+        <div class="panel rounded-xl p-5 border-t border-t-[rgba(212,175,55,0.4)]">
+            <h4 class="text-[0.65rem] text-gray-500 uppercase tracking-widest mb-1">Solar Current</h4>
+            <h3 id="cycle-solar-name" class="text-lg font-bold text-[#f3e5ab] mb-2 mystic-font">...</h3>
+            <p id="cycle-solar-desc" class="text-[0.75rem] text-gray-300 font-light leading-relaxed">Loading...</p>
+        </div>
+    </div>
+</div>
+
+<script>
+// UI Helpers
+const el=id=>document.getElementById(id),txt=(id,t)=>{if(el(id))el(id).innerText=t},htm=(id,h)=>{if(el(id))el(id).innerHTML=h},col=(id,c)=>{if(el(id))el(id).style.color=c};
+const pad=n=>n.toString().padStart(2,'0'),isDateIn=(m,d,sM,sD,eM,eD)=>sM===eM?(m===sM&&d>=sD&&d<=eD):(m===sM&&d>=sD)||(m===eM&&d<=eD),reduceNum=n=>{let s=Number(n);while(s>9&&s!==11&&s!==22&&s!==33)s=s.toString().split('').reduce((a,b)=>Number(a)+Number(b),0);return s;};
+
+// Core Data Dictionaries
+const spellThemes={wealth:{name:"Wealth & Prosperity",planets:["Jupiter","Sun"],moon:"waxing",moonDesc:"Waxing (Drawing)",days:[4,0]},love:{name:"Love & Attraction",planets:["Venus"],moon:"waxing",moonDesc:"Waxing (Drawing)",days:[5]},banishing:{name:"Banishing & Binding",planets:["Saturn","Mars"],moon:"waning",moonDesc:"Waning (Releasing)",days:[6,2]},healing:{name:"Healing & Purification",planets:["Sun","Mercury"],moon:"waxing",moonDesc:"Waxing (Vitality)",days:[0,3]},success:{name:"Success & Victory",planets:["Sun","Mars"],moon:"waxing",moonDesc:"Waxing (Momentum)",days:[0,2]},psychic:{name:"Intuition & Divination",planets:["Moon","Jupiter"],moon:"full",moonDesc:"Full (Peak Power)",days:[1,4]},communication:{name:"Communication",planets:["Mercury"],moon:"waxing",moonDesc:"Waxing (Drawing)",days:[3]},shadow:{name:"Shadow Work",planets:["Saturn","Moon"],moon:"dark",moonDesc:"Dark Moon (Hidden)",days:[6,1]}};
+const moonData=[{max:0.03,icon:'🌑',name:'New Moon',desc:'Beginnings, shadow work.'},{max:0.22,icon:'🌒',name:'Waxing Crescent',desc:'Constructive drawing.'},{max:0.28,icon:'🌓',name:'First Quarter',desc:'Action and friction.'},{max:0.47,icon:'🌔',name:'Waxing Gibbous',desc:'Refinement.'},{max:0.53,icon:'🌕',name:'Full Moon',desc:'Peak manifestation.'},{max:0.72,icon:'🌖',name:'Waning Gibbous',desc:'Releasing.'},{max:0.78,icon:'🌗',name:'Last Quarter',desc:'Breaking structures.'},{max:0.97,icon:'🌘',name:'Waning Crescent',desc:'Deep banishing.'},{max:1.00,icon:'🌑',name:'New Moon',desc:'Beginnings, shadow work.'}];
+const fullMoonNames=["Wolf","Snow","Worm","Pink","Flower","Strawberry","Buck","Sturgeon","Corn","Hunter","Beaver","Cold"];
+const planets={"Saturn":{symbol:'♄',color:'#a0a0a0',desc:['Binding & Banishing','Discipline','Time']},"Jupiter":{symbol:'♃',color:'#4a90e2',desc:['Wealth & Prosperity','Expansion']}, "Mars":{symbol:'♂',color:'#e74c3c',desc:['Courage & Strength','Victory']}, "Sun":{symbol:'☉',color:'#f1c40f',desc:['Success & Ego','Health']}, "Venus":{symbol:'♀',color:'#2ecc71',desc:['Love & Romance','Harmony']}, "Mercury":{symbol:'☿',color:'#e67e22',desc:['Communication','Travel']}, "Moon":{symbol:'☽',color:'#e0e0e0',desc:['Intuition & Dreams','Secrets']}};
+const tattvas=[{name:'Akasha',color:'#1a1a1a',svg:`<ellipse cx="50" cy="50" rx="30" ry="45" fill="#111" stroke="#555" stroke-width="2"/>`,desc:'Spirit/Void. Dissolution.'},{name:'Vayu',color:'#3498db',svg:`<circle cx="50" cy="50" r="40" fill="#3498db"/>`,desc:'Air. Movement, intellect.'},{name:'Tejas',color:'#e74c3c',svg:`<polygon points="50,10 90,85 10,85" fill="#e74c3c"/>`,desc:'Fire. Energy, passion.'},{name:'Apas',color:'#ecf0f1',svg:`<path d="M 50,15 A 35,35 0 1,0 85,50 A 25,25 0 1,1 50,15 Z" fill="#ecf0f1"/>`,desc:'Water. Emotions, intuition.'},{name:'Prithvi',color:'#f1c40f',svg:`<rect x="15" y="15" width="70" height="70" fill="#f1c40f"/>`,desc:'Earth. Wealth, grounding.'}];
+const dayCorrespondences=[{name:"Sunday",planet:"Sun",desc:"Success, fame, illumination."},{name:"Monday",planet:"Moon",desc:"Psychic, dream magic."},{name:"Tuesday",planet:"Mars",desc:"Courage, defense."},{name:"Wednesday",planet:"Mercury",desc:"Communication, business."},{name:"Thursday",planet:"Jupiter",desc:"Expansion, luck."},{name:"Friday",planet:"Venus",desc:"Love, beauty."},{name:"Saturday",planet:"Saturn",desc:"Banishing, bindings."}];
+const monthCorrespondences=[{name:"January",desc:"Beginnings, clearing."},{name:"February",desc:"Purification, healing."},{name:"March",desc:"Balance, renewal."},{name:"April",desc:"Growth, action."},{name:"May",desc:"Passion, fire."},{name:"June",desc:"Culmination, power."},{name:"July",desc:"Emotion, dreamwork."},{name:"August",desc:"Harvest, gratitude."},{name:"September",desc:"Balance, preparation."},{name:"October",desc:"Divination, thinning veils."},{name:"November",desc:"Release, transformation."},{name:"December",desc:"Rebirth, introspection."}];
+const zodiacCorrespondences=[{sign:"Capricorn",start:[12,22],end:[1,19],desc:"Earth. Structure, ambition."},{sign:"Aquarius",start:[1,20],end:[2,18],desc:"Air. Innovation, star magic."},{sign:"Pisces",start:[2,19],end:[3,20],desc:"Water. Mysticism, dreams."},{sign:"Aries",start:[3,21],end:[4,19],desc:"Fire. Initiation, courage."},{sign:"Taurus",start:[4,20],end:[5,20],desc:"Earth. Grounding, wealth."},{sign:"Gemini",start:[5,21],end:[6,20],desc:"Air. Adaptability, communication."},{sign:"Cancer",start:[6,21],end:[7,22],desc:"Water. Nurturing, intuition."},{sign:"Leo",start:[7,23],end:[8,22],desc:"Fire. Charisma, confidence."},{sign:"Virgo",start:[8,23],end:[9,22],desc:"Earth. Healing, organization."},{sign:"Libra",start:[9,23],end:[10,22],desc:"Air. Harmony, partnerships."},{sign:"Scorpio",start:[10,23],end:[11,21],desc:"Water. Transformation, occult."},{sign:"Sagittarius",start:[11,22],end:[12,21],desc:"Fire. Expansion, travel."}];
+const numerologyMeanings={1:"New beginnings.",2:"Balance, duality.",3:"Creativity, joy.",4:"Stability, structure.",5:"Change, chaos.",6:"Harmony, empathy.",7:"Mysticism, solitude.",8:"Power, abundance.",9:"Completion, release.",11:"Visionary (Master).",22:"Master Builder.",33:"Master Teacher."};
+const seasonCorrespondences={"Spring":"Awakening, seeds.","Summer":"Culmination, peak vitality.","Autumn":"Harvest, reflection.","Winter":"Rest, shadow work."};
+const chineseZodiacCorrespondences=[{sign:"Rat",desc:"Adaptability."},{sign:"Ox",desc:"Grounding."},{sign:"Tiger",desc:"Courage."},{sign:"Rabbit",desc:"Harmony."},{sign:"Dragon",desc:"Fortune, power."},{sign:"Snake",desc:"Transformation."},{sign:"Horse",desc:"Action."},{sign:"Goat",desc:"Creativity."},{sign:"Monkey",desc:"Innovation."},{sign:"Rooster",desc:"Clarity."},{sign:"Dog",desc:"Loyalty."},{sign:"Pig",desc:"Abundance."}];
+const tradHolidays=[{name:"Imbolc",s:[2,1],e:[2,2],d:"Purification."},{name:"Beltane",s:[4,30],e:[5,1],d:"Fertility, fire."},{name:"Lughnasadh",s:[8,1],e:[8,2],d:"First harvest."},{name:"Samhain",s:[10,31],e:[11,1],d:"Divination."},{name:"Walpurgisnacht",s:[4,30],e:[4,30],d:"Witches' Night. Chaotic fire magick."},{name:"St. John's Eve",s:[6,23],e:[6,23],d:"Midsummer Eve. Herb gathering."},{name:"Halloween",s:[10,31],e:[10,31],d:"All Hallows' Eve. Spirit contact egregore."},{name:"Día de los Muertos",s:[11,1],e:[11,2],d:"Day of the Dead. Ancestor veneration."},{name:"Christmas Eve",s:[12,24],e:[12,24],d:"Hearth magick, miracles."},{name:"Christmas Day",s:[12,25],e:[12,25],d:"Egregore of joy and abundance."},{name:"New Year's Eve",s:[12,31],e:[12,31],d:"Global transition. Closing cycles."}];
+const memDays=[{n:"Hiroshima Memorial",d:[8,6],t:"Miasma of destruction. Erratic energy."},{n:"Nagasaki Memorial",d:[8,9],t:"Miasma of destruction. Erratic energy."},{n:"Remembrance Day",d:[11,11],t:"Global grief/war egregore. Volatile."},{n:"Holocaust Remembrance",d:[1,27],t:"Deep sorrow egregore. Shadow work only."}];
+const meteorShowers=[{name:"Quadrantids",s:[1,3],e:[1,4]},{name:"Lyrids",s:[4,21],e:[4,23]},{name:"Eta Aquariids",s:[5,5],e:[5,6]},{name:"Delta Aquariids",s:[7,28],e:[7,29]},{name:"Perseids",s:[8,11],e:[8,13]},{name:"Draconids",s:[10,7],e:[10,8]},{name:"Orionids",s:[10,20],e:[10,23]},{name:"Taurids",s:[11,4],e:[11,5]},{name:"Leonids",s:[11,17],e:[11,18]},{name:"Geminids",s:[12,13],e:[12,14]},{name:"Ursids",s:[12,21],e:[12,22]}];
+
+// Magickal State & Constants
+const chaldean=["Saturn","Jupiter","Mars","Sun","Venus","Mercury","Moon"],dayRulers=[3,6,2,5,1,4,0],classPlanets=['Mercury','Venus','Mars','Jupiter','Saturn'],zodNames=["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+let userLat=null,userLon=null,clockInterval,lastEventCalcDate=null,cachedEvents={rg:[],aE:[],isEcl:false,nextMajor:null};
+
+// 3D Scene State
+let scene, camera, renderer, planetMesh, ringMesh, current3DPlanet = null;
+
+// Resonance Scoring Matrices
+const resMats={
+    zM:{wealth:[1,5,9],love:[1,6,11],banishing:[0,7,9],healing:[3,5,11],success:[0,4,8],psychic:[3,7,11],communication:[2,6,10],shadow:[7,9,11]},
+    sZM:{wealth:[1,5,9],love:[1,6,11],banishing:[0,7,9],healing:[5,11],success:[0,4,8],psychic:[3,7,11],communication:[2,6,10],shadow:[7,9,11]},
+    mM:{wealth:[4,7],love:[1,4],banishing:[9,10],healing:[1,8],success:[5,7],psychic:[6,9],communication:[8],shadow:[9,10]},
+    nM:{wealth:[8,22],love:[2,6],banishing:[9],healing:[6],success:[1,8,22],psychic:[2,7,11],communication:[3,5],shadow:[7,9]},
+    szM:{wealth:["Autumn","Summer"],love:["Spring"],banishing:["Winter","Autumn"],healing:["Spring","Summer"],success:["Summer"],psychic:["Winter"],communication:["Spring"],shadow:["Winter"]},
+    ezM:{wealth:[4,11],love:[3,7],banishing:[2,9],healing:[5,10],success:[4,6],psychic:[5,8],communication:[0,8],shadow:[0,5]}
+};
+
+// --- CORE ENGINE HELPER FUNCTIONS ---
+const getActiveHour=(d,lt,ln)=>{
+    let tT=SunCalc.getTimes(d,lt,ln),isD=false,cSt,cEn,aDw;
+    if(d<tT.sunrise){let yD=new Date(d.getTime()-86400000);aDw=yD.getDay();cSt=SunCalc.getTimes(yD,lt,ln).sunset;cEn=tT.sunrise;}
+    else if(d>=tT.sunset){let tm=new Date(d.getTime()+86400000);aDw=d.getDay();cSt=tT.sunset;cEn=SunCalc.getTimes(tm,lt,ln).sunrise;}
+    else{isD=true;aDw=d.getDay();cSt=tT.sunrise;cEn=tT.sunset;}
+    let hD=(cEn.getTime()-cSt.getTime())/12,hI=Math.floor((d.getTime()-cSt.getTime())/hD),tI=(isD?0:12)+hI;
+    return {planet:chaldean[(dayRulers[aDw]+tI)%7],start:new Date(cSt.getTime()+hI*hD),end:new Date(cSt.getTime()+(hI+1)*hD),dayRulerIdx:aDw,isDay:isD,sunrise:tT.sunrise,solarNoon:tT.solarNoon};
+};
+
+const getPlanetaryHours=(b,lt,ln)=>{let h=[],tT=SunCalc.getTimes(b,lt,ln),tN=SunCalc.getTimes(new Date(b.getTime()+86400000),lt,ln),sr=tT.sunrise.getTime(),ss=tT.sunset.getTime(),nsr=tN.sunrise.getTime(),rI=dayRulers[b.getDay()];for(let i=0;i<12;i++)h.push({start:new Date(sr+i*((ss-sr)/12)),end:new Date(sr+(i+1)*((ss-sr)/12)),planet:chaldean[(rI+i)%7]});for(let i=0;i<12;i++)h.push({start:new Date(ss+i*((nsr-ss)/12)),end:new Date(ss+(i+1)*((nsr-ss)/12)),planet:chaldean[(rI+12+i)%7]});return h;};
+const getRetrogrades=d=>{let rg=[],d2=new Date(d.getTime()+86400000);classPlanets.forEach(b=>{let df=Astronomy.Ecliptic(Astronomy.GeoVector(b,d2,true)).elon-Astronomy.Ecliptic(Astronomy.GeoVector(b,d,true)).elon;if(df>180)df-=360;if(df<-180)df+=360;if(df<0)rg.push(b)});return rg;};
+const evalMoon=(req,ph)=>{let pm=false,pc=false;if(req==='waxing'){if(ph>=0.04&&ph<=0.5)pm=true;if(ph>=0.54&&ph<=0.96)pc=true;}if(req==='waning'){if(ph>=0.54&&ph<=0.96)pm=true;if(ph>=0.04&&ph<=0.5)pc=true;}if(req==='full'){if(ph>0.42&&ph<0.58)pm=true;if(ph<=0.15||ph>=0.85)pc=true;}if(req==='dark'){if(ph<=0.04||ph>=0.96)pm=true;if(ph>0.35&&ph<0.65)pc=true;}return {pm,pc};};
+
+const getCosmicEvents=(d)=>{
+    let aE=[],rg=getRetrogrades(d),isEcl=false;
+    if(rg.length)aE.push({type:'warning',icon:'⚠️',title:'Planetary Retrograde',desc:`Currently: ${rg.join(', ')}.`});
+    let ns=Astronomy.SearchGlobalSolarEclipse(d);if(ns&&Math.abs(ns.peak.date-d)<129600000){isEcl=true;aE.push({type:'eclipse',icon:'🌑',title:'Solar Eclipse',desc:'Chaotic shifts.'})}
+    let nl=Astronomy.SearchLunarEclipse(d);if(nl&&Math.abs(nl.peak.date-d)<129600000){isEcl=true;aE.push({type:'eclipse',icon:'🩸',title:'Lunar Eclipse',desc:'Deep purges.'})}
+    let sz=Astronomy.Seasons(d.getFullYear());[{k:'mar_equinox',n:'Ostara'},{k:'jun_solstice',n:'Litha'},{k:'sep_equinox',n:'Mabon'},{k:'dec_solstice',n:'Yule'}].forEach(s=>{if(Math.abs(sz[s.k].date-d)<86400000)aE.push({type:'holiday',icon:'🌿',title:s.n,desc:"Sabbat."})});
+    let mo=d.getMonth()+1,dt=d.getDate();
+    tradHolidays.forEach(h=>{if(isDateIn(mo,dt,h.s[0],h.s[1],h.e[0],h.e[1]))aE.push({type:'holiday',icon:'🔥',title:h.name,desc:h.d})});
+    meteorShowers.forEach(m=>{if(isDateIn(mo,dt,m.s[0],m.s[1],m.e[0],m.e[1]))aE.push({type:'meteor',icon:'☄️',title:`${m.name} Shower`,desc:"Wish-magick."})});
+    memDays.forEach(m=>{if(mo===m.d[0]&&dt===m.d[1])aE.push({type:'warning',icon:'🏴',title:m.n,desc:m.t})});
+    
+    // Computus
+    let eY=d.getFullYear(),ea=eY%19,eb=Math.floor(eY/100),ec=eY%100,ed=Math.floor(eb/4),ee=eb%4,ef=Math.floor((eb+8)/25),eg=Math.floor((eb-ef+1)/3),eh=(19*ea+eb-ed-eg+15)%30,ei=Math.floor(ec/4),ek=ec%4,el=(32+2*ee+2*ei-eh-ek)%7,em=Math.floor((ea+11*eh+22*el)/451),eMo=Math.floor((eh+el-7*em+114)/31)-1,eDt=((eh+el-7*em+114)%31)+1;
+    let eas=new Date(eY,eMo,eDt),gf=new Date(eas.getTime()-172800000),mg=new Date(eas.getTime()-4060800000);
+    if(mo===eas.getMonth()+1&&dt===eas.getDate())aE.push({type:'holiday',icon:'🥚',title:'Easter Sunday',desc:'Egregore of resurrection.'});
+    if(mo===gf.getMonth()+1&&dt===gf.getDate())aE.push({type:'warning',icon:'✝️',title:'Good Friday',desc:'Sacrifice and shadow work.'});
+    if(mo===mg.getMonth()+1&&dt===mg.getDate())aE.push({type:'holiday',icon:'🎭',title:'Mardi Gras',desc:'Indulgence, chaos.'});
+    if(d.getDay()===5&&dt===13)aE.push({type:'warning',icon:'🐈‍⬛',title:'Friday the 13th',desc:'Chaotic folk-magick.'});
+    
+    let mD=Astronomy.GeoVector('Moon',d,true).Length();
+    if(mD<0.00242)aE.push({type:'warning',icon:'🌕',title:'Supermoon',desc:'Amplified.'});
+    else if(mD>0.00269)aE.push({type:'warning',icon:'🌑',title:'Micromoon',desc:'Low tide.'});
+    
+    let cp=['Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn'],pos={};
+    cp.forEach(p=>pos[p]=Astronomy.Ecliptic(Astronomy.GeoVector(p,d,true)).elon);
+    for(let i=0;i<cp.length;i++){
+        for(let j=i+1;j<cp.length;j++){
+            let df=Math.abs(pos[cp[i]]-pos[cp[j]]);
+            if(df>180)df=360-df;
+            if(df<=3)aE.push({type:'eclipse',icon:'✨',title:`Alignment: ${cp[i]} & ${cp[j]}`,desc:'Conjunction.'});
+        }
+    }
+    return {rg,isEcl,aE};
+};
+
+const getAstroCtx=(d,lat,lon)=>{
+    let ph=SunCalc.getMoonIllumination(d).phase, curH=getActiveHour(d,lat,lon), mS=Math.floor(Astronomy.Ecliptic(Astronomy.GeoVector('Moon',d,true)).elon/30), cMin=Math.max(0,(d.getTime()-curH.sunrise.getTime())/60000)%120, tN=tattvas[Math.floor(cMin/24)].name;
+    let mo=d.getMonth(), dt=d.getDate(), y=d.getFullYear(), sSI=zodiacCorrespondences.findIndex(z=>(mo+1===z.start[0]&&dt>=z.start[1])||(mo+1===z.end[0]&&dt<=z.end[1]));if(sSI===-1)sSI=0;
+    let isN=(lat===null||lat>=0),szn=(mo>=2&&mo<=4)?(isN?"Spring":"Autumn"):(mo>=5&&mo<=7)?(isN?"Summer":"Winter"):(mo>=8&&mo<=10)?(isN?"Autumn":"Spring"):(isN?"Winter":"Summer");
+    let dN=reduceNum(`${dt}${mo+1}${y}`.replace(/0/g,'').split('').reduce((a,b)=>Number(a)+Number(b),0)), zy=(mo===0||(mo===1&&dt<4))?y-1:y, ezI=(zy-4)%12;
+    let ev=Math.abs(d.getTime()-new Date().getTime())<86400000 ? cachedEvents : {rg:getRetrogrades(d),isEcl:false,aE:[]};
+    
+    let tMag=(ph<0.06||ph>0.94||(ph>0.44&&ph<0.56))?'Spring (High) Magnitude':((ph>0.20&&ph<0.30)||(ph>0.70&&ph<0.80))?'Neap (Low) Magnitude':'Average Magnitude';
+    let mPosNow=SunCalc.getMoonPosition(d,lat,lon).altitude,mPosNext=SunCalc.getMoonPosition(new Date(d.getTime()+60000),lat,lon).altitude;
+    let tDir=(mPosNext>mPosNow)?"Flowing In (Rising)":"Ebbing Out (Falling)";
+    let tT=`${tMag} — ${tDir}`;
+    
+    return {cP:curH.planet, ph, cD:curH.dayRulerIdx, tN, isD:curH.isDay, mS, dN, mo, sSI, zy, ezI, szn, rg:ev.rg, isEcl:ev.isEcl, aE:ev.aE, curH, tT};
+};
+
+const evalScore=(k,th,ctx)=>{
+    let sc=0,ms=[],cs=[];
+    if(th.planets.includes(ctx.cP)){sc+=2;ms.push("Planetary Hour")}
+    th.planets.forEach(p=>{if(ctx.rg.includes(p)){sc-=5;cs.push(`${p} Retrograde`)}});
+    let eM=evalMoon(th.moon,ctx.ph);if(eM.pm){sc+=1;ms.push("Lunar Phase")}if(eM.pc){sc-=1;cs.push("Opposing Lunar Flow")}
+    if(th.days.includes(ctx.cD)){sc+=1;ms.push("Day Ruler")}
+    if(resMats.zM[k]&&resMats.zM[k].includes(ctx.mS)){sc+=1;ms.push(`Moon in ${zodNames[ctx.mS]}`)}
+    if(['wealth','success'].includes(k)){if(ctx.tN==='Prithvi'){sc+=1;ms.push("Earth Tattva")}if(ctx.tN==='Akasha'){sc-=1;cs.push("Void Tattva")}}
+    if(['love','healing'].includes(k)){if(ctx.tN==='Apas'){sc+=1;ms.push("Water Tattva")}if(ctx.tN==='Tejas'){sc-=1;cs.push("Fire Tattva")}}
+    if(k==='banishing'){if(ctx.tN==='Tejas'||ctx.tN==='Akasha'){sc+=1;ms.push("Destructive Tattva")}if(ctx.tN==='Apas'){sc-=1;cs.push("Binding Water")}}
+    if(k==='communication'){if(ctx.tN==='Vayu'){sc+=1;ms.push("Air Tattva")}if(ctx.tN==='Prithvi'){sc-=1;cs.push("Stagnant Earth")}}
+    let pD=['wealth','success','healing'].includes(k),pN=['psychic','shadow','banishing'].includes(k);
+    if(pD&&ctx.isD){sc+=1;ms.push("Diurnal Sect")}else if(pN&&!ctx.isD){sc+=1;ms.push("Nocturnal Sect")}else if(pD&&!ctx.isD){sc-=1;cs.push("Sluggish Sect")}else if(pN&&ctx.isD){sc-=1;cs.push("Exposed Sect")}
+    if(ctx.isEcl){if(['shadow','banishing'].includes(k))ms.push("Eclipse Chaos");else{sc-=5;cs.push("Eclipse Interference")}}
+    ctx.aE.forEach(e=>{
+        if(e.type==='meteor'&&['wealth','success','love'].includes(k)){sc+=2;ms.push("Wish Magick")}
+        if(e.title.includes("Alignment")&&th.planets.some(p=>e.title.includes(p))){sc+=2;ms.push("Conjunction Synergy")}
+        if(e.title.includes("Supermoon")){sc+=1;ms.push("Supermoon Amplified")}
+        if(e.title.includes("Micromoon")){if(['shadow','banishing'].includes(k)){sc+=1;ms.push("Void Energy");}else{sc-=1;cs.push("Low Astral Tide");}}
+        if(e.title.includes("Memorial")||e.title.includes("Remembrance")){if(['wealth','success','love','healing'].includes(k)){sc-=3;cs.push("Grief Miasma")}}
+    });
+    if(resMats.sZM[k]&&resMats.sZM[k].includes(ctx.sSI)){sc+=1;ms.push(`Sun in ${zodNames[ctx.sSI]}`)}
+    if(resMats.mM[k]&&resMats.mM[k].includes(ctx.mo)){sc+=1;ms.push(`${monthCorrespondences[ctx.mo].name} Energy`)}
+    if(resMats.nM[k]&&resMats.nM[k].includes(ctx.dN)){sc+=1;ms.push(`Day ${ctx.dN} Resonance`)}
+    if(resMats.szM[k]&&resMats.szM[k].includes(ctx.szn)){sc+=1;ms.push(`${ctx.szn} Magick`)}
+    if(resMats.ezM[k]&&resMats.ezM[k].includes(ctx.ezI)){sc+=1;ms.push(`${chineseZodiacCorrespondences[ctx.ezI].sign} Spirit`)}
+    if(['wealth','success'].includes(k)&&ctx.szn==='Winter'){sc-=1;cs.push("Winter Dormancy")}
+    if(['banishing','shadow'].includes(k)&&ctx.szn==='Spring'){sc-=1;cs.push("Spring Growth")}
+    return {sc,ms,cs};
+};
+
+// --- UI UPDATERS ---
+function updateLiveResonance(ctx){
+    let bT=[],wT=[];
+    for(let[k,th]of Object.entries(spellThemes)){
+        let res=evalScore(k,th,ctx);
+        if(res.sc>=3)bT.push({n:th.name,s:res.sc,m:res.ms});
+        else if(res.sc<=-1)wT.push({n:th.name,s:res.sc,c:res.cs});
+    }
+    bT.sort((a,b)=>b.s-a.s);wT.sort((a,b)=>a.s-b.s);
+    let h=`<div class="w-full mb-6"><h4 class="text-[#52b788] mystic-font text-sm uppercase tracking-widest border-b border-[#52b788]/30 pb-2 mb-4">Highly Supported Workings</h4><div class="flex flex-wrap justify-center gap-4">`;
+    h+=bT.length?bT.map(t=>`<div class="border ${t.s>=6?'border-[#d4af37] bg-[rgba(212,175,55,0.1)] text-[#f3e5ab] shadow-[0_0_15px_rgba(212,175,55,0.2)]':'border-[rgba(82,183,136,0.5)] bg-black/50 text-[#a0e8c4]'} rounded-lg px-6 py-4 flex flex-col items-center flex-1 max-w-[320px]"><span class="font-bold mystic-font tracking-wider mb-2 text-center">${t.s>=6?'✨ ':''}${t.n}${t.s>=6?' ✨':''}</span><span class="text-[0.65rem] uppercase text-gray-400 mb-1">Aligned Elements:</span><span class="text-xs text-center font-medium opacity-90">${t.m.join(' + ')}</span></div>`).join(''):`<div class="text-gray-400 italic">No optimal alignments right now.</div>`;
+    h+=`</div></div><div class="w-full"><h4 class="text-[#ff4444] mystic-font text-sm uppercase tracking-widest border-b border-[#ff4444]/30 pb-2 mb-4">Energetically Opposed (Avoid)</h4><div class="flex flex-wrap justify-center gap-4">`;
+    h+=wT.length?wT.map(t=>`<div class="border border-[rgba(255,68,68,0.5)] bg-[rgba(74,0,0,0.3)] rounded-lg px-6 py-4 flex flex-col items-center flex-1 max-w-[320px]"><span class="font-bold mystic-font mb-2 text-center text-[#ff4444]">⚠️ ${t.n}</span><span class="text-[0.65rem] uppercase text-[#ffaaaa] mb-1">Conflicting Elements:</span><span class="text-xs text-gray-300 text-center">${t.c.join(', ')}</span></div>`).join(''):`<div class="text-gray-500 italic">No major blockages present.</div>`;
+    htm('live-resonance-container',h+`</div></div>`);
+}
+
+function calculateBestTime(){
+    let tk=el('theme-selector').value,rc=el('planner-result');if(!tk||!userLat||!userLon)return rc.classList.replace('flex','hidden');
+    let th=spellThemes[tk],now=new Date(),fH=null, bestSc=-99;
+    for(let i=1;i<60;i++){
+        let sD=new Date(now.getTime()+i*86400000);
+        if(!evalMoon(th.moon,SunCalc.getMoonIllumination(sD).phase).pm)continue; 
+        let hs = getPlanetaryHours(sD,userLat,userLon);
+        for(let h of hs){
+            if(!th.planets.includes(h.planet))continue;
+            let ctx = getAstroCtx(new Date(h.start.getTime()+60000), userLat, userLon);
+            let res = evalScore(tk,th,ctx);
+            if(res.sc >= 4 && res.sc > bestSc){ bestSc = res.sc; fH = ctx; }
+        }
+        if(fH && bestSc >= 6) break; 
+    }
+    rc.classList.replace('hidden','flex');
+    if(fH){
+        let pd=planets[fH.cP],ptOpts={hour:'2-digit',minute:'2-digit'};
+        let h=`<h3 class="text-[#f3e5ab] text-lg font-bold mystic-font mb-2 tracking-widest">${bestSc>=6?'Perfect Resonance Found':'Optimal Alignment Found'}</h3><div class="text-3xl gold-text mystic-font mb-2">${fH.curH.start.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div><div class="text-xl text-gray-200 mb-6 font-mono bg-black/50 px-4 py-1 rounded-full border border-[rgba(212,175,55,0.3)]">${fH.curH.start.toLocaleTimeString(undefined,ptOpts)} — ${fH.curH.end.toLocaleTimeString(undefined,ptOpts)}</div><div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-lg text-left text-sm"><div class="bg-black/60 p-4 rounded-lg border border-[rgba(212,175,55,0.2)]"><span class="block text-gray-500 uppercase text-[0.65rem] tracking-[0.2em] mb-2">Planetary Hour</span><span class="text-white font-medium flex items-center gap-3 text-lg"><span style="color:${pd.color}" class="text-3xl">${pd.symbol}</span> ${fH.cP}</span></div><div class="bg-black/60 p-4 rounded-lg border border-[rgba(212,175,55,0.2)]"><span class="block text-gray-500 uppercase text-[0.65rem] tracking-[0.2em] mb-2">Lunar Constraint</span><span class="text-white font-medium text-lg flex items-center h-full pb-1">${th.moonDesc}</span></div></div>`;
+        if(th.days.includes(fH.curH.start.getDay()))h+=`<div class="mt-6 border border-[#d4af37] px-6 py-3 rounded text-sm uppercase tracking-widest font-bold text-[#f3e5ab]">✨ Perfect Resonance ✨</div>`;
+        rc.innerHTML=h;
+    }else rc.innerHTML=`<p class="text-red-400 mystic-font tracking-wide">No optimal alignment found within 60 days. The cosmos are resting.</p>`;
+}
+
+function updateTemporalCycles(ctx,n){
+    let day=n.getDay();
+    txt('cycle-day-name',dayCorrespondences[day].name);htm('cycle-day-desc',`<strong>Ruled by ${dayCorrespondences[day].planet}.</strong><br>${dayCorrespondences[day].desc}`);
+    txt('cycle-month-name',monthCorrespondences[ctx.mo].name);txt('cycle-month-desc',monthCorrespondences[ctx.mo].desc);
+    let zs=zodiacCorrespondences[ctx.sSI];txt('cycle-zodiac-name',zs.sign);txt('cycle-zodiac-desc',zs.desc);
+    let yN=reduceNum(n.getFullYear());txt('cycle-num-name',`Yr ${yN} • Day ${ctx.dN}`);htm('cycle-num-desc',`<strong class="text-[#f3e5ab]">Year ${yN}:</strong> ${numerologyMeanings[yN]}<br><strong class="text-[#f3e5ab] mt-1 block">Day ${ctx.dN}:</strong> ${numerologyMeanings[ctx.dN]}`);
+    txt('cycle-season-name',ctx.szn);txt('cycle-season-desc',seasonCorrespondences[ctx.szn]);
+    let ez=chineseZodiacCorrespondences[ctx.ezI];txt('cycle-eastern-name',`Year of the ${ez.sign}`);txt('cycle-eastern-desc',ez.desc);
+    if(ctx.isD){txt('cycle-sect-name',"Diurnal (Day Sect)");txt('cycle-sect-desc',"Conscious, active magick. Manifestation, wealth.");txt('cycle-solar-name',n<ctx.curH.solarNoon?"Ascending Sun":"Descending Sun");txt('cycle-solar-desc',n<ctx.curH.solarNoon?"Projective energy building.":"Projective energy culminating.")}
+    else{txt('cycle-sect-name',"Nocturnal (Night Sect)");txt('cycle-sect-desc',"Subconscious, intuitive magick. Psychic work.");txt('cycle-solar-name',n.getHours()>=12?"Descending Night":"Ascending Night");txt('cycle-solar-desc',n.getHours()>=12?"Veil thins. Shadow work.":"Receptive rebirth. Astral work.")}
+}
+
+function calculateAstroData(){
+    if(!userLat||!userLon)return;
+    const now=new Date();
+    
+    // Hourly Cache logic to save CPU (Event calculation & Next Event prediction)
+    if(!lastEventCalcDate||(now.getTime()-lastEventCalcDate.getTime()>3600000)){
+        cachedEvents = getCosmicEvents(now);
+        
+        // Forward scan for the Next Major Preparation Event (Next 60 days)
+        cachedEvents.nextMajor = null;
+        for(let i=1; i<=60; i++){
+            let fd = new Date(now.getTime() + (i * 86400000));
+            // Bugfix: Include all events except ongoing Retrogrades so Alignments, Supermoons, and Friday 13th trigger the banner!
+            let fe = getCosmicEvents(fd).aE.filter(e => !e.title.includes('Retrograde'));
+            if(fe.length > 0){
+                cachedEvents.nextMajor = { daysAway: i, date: fd, events: fe };
+                break;
+            }
+        }
+        lastEventCalcDate = new Date(now);
+        
+        // Render Active Cosmic Events
+        htm('cosmic-events-container',cachedEvents.aE.map(e=>`<div class="event-banner event-${e.type} rounded-lg p-4 flex items-center justify-center gap-4 text-center w-full"><span class="text-2xl">${e.icon}</span><div><h3 class="text-white mystic-font font-bold tracking-widest uppercase">${e.title}</h3><p class="text-gray-200 text-sm mt-1">${e.desc}</p></div><span class="text-2xl">${e.icon}</span></div>`).join(''));
+        
+        // Render Preparation Countdown Banner
+        if(cachedEvents.nextMajor){
+            let nE = cachedEvents.nextMajor;
+            let isUrgent = nE.daysAway <= 7;
+            let prepHtml = `<div class="panel rounded-lg p-4 md:p-6 border ${isUrgent ? 'border-[#d4af37] shadow-[0_0_20px_rgba(212,175,55,0.2)] bg-gradient-to-r from-[rgba(212,175,55,0.05)] to-transparent' : 'border-gray-800'} flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <span class="text-3xl ${isUrgent ? 'animate-pulse text-[#f3e5ab]' : 'text-gray-600'}">${isUrgent ? '⏳' : '📅'}</span>
+                    <div>
+                        <h3 class="text-sm font-bold uppercase tracking-widest ${isUrgent ? 'text-[#f3e5ab]' : 'text-gray-400'}">Next Major Window: ${nE.events[0].title}</h3>
+                        <p class="text-xs ${isUrgent ? 'text-white' : 'text-gray-300'} mt-1 italic font-medium">Theme/Intent: ${nE.events[0].desc}</p>
+                        <p class="text-[0.65rem] ${isUrgent ? 'text-[#d4af37]' : 'text-gray-500'} mt-1 uppercase tracking-widest">Approaching in ${nE.daysAway} day${nE.daysAway>1?'s':''} (${nE.date.toLocaleDateString()})</p>
+                    </div>
+                </div>
+                ${isUrgent ? `<span class="bg-[#d4af37]/20 text-[#f3e5ab] text-[0.65rem] font-bold uppercase tracking-[0.2em] px-4 py-2 rounded border border-[#d4af37] shadow-[0_0_10px_rgba(212,175,55,0.3)] animate-pulse whitespace-nowrap">Gather Materials</span>` : `<span class="text-[0.65rem] text-gray-600 uppercase tracking-widest">Awaiting Alignment</span>`}
+            </div>`;
+            htm('preparation-container', prepHtml);
+        } else {
+            htm('preparation-container', '');
+        }
+    }
+    
+    let ctx = getAstroCtx(now, userLat, userLon);
+    let cM=moonData.find(m=>ctx.ph<=m.max)||moonData[8];
+    let tradMoon = `${fullMoonNames[ctx.mo]} Moon`;
+    let mName = (ctx.ph > 0.42 && ctx.ph < 0.58) ? tradMoon : `${tradMoon} (${cM.name})`;
+    
+    txt('moon-icon',cM.icon);txt('moon-phase-name',mName);txt('moon-zodiac',`Moon in ${zodNames[ctx.mS]}`);
+    txt('moon-illumination',`Illumination: ${(SunCalc.getMoonIllumination(now).fraction*100).toFixed(1)}%`);
+    txt('moon-tide',`Tidal Pull: ${ctx.tT}`);
+    txt('moon-desc',cM.desc);
+    
+    let aP=planets[ctx.cP];
+    txt('planet-icon',aP.symbol);col('planet-icon',aP.color);txt('planet-name',ctx.cP);col('planet-name',aP.color);
+    txt('planet-bg-symbol',aP.symbol);txt('hour-bounds',`${pad(ctx.curH.start.getHours())}:${pad(ctx.curH.start.getMinutes())} - ${pad(ctx.curH.end.getHours())}:${pad(ctx.curH.end.getMinutes())}`);
+    htm('planet-desc',aP.desc.map(d=>`<li>${d}</li>`).join(''));txt('day-ruler',chaldean[dayRulers[ctx.cD]]);
+    
+    let cMin=Math.max(0,(now.getTime()-ctx.curH.sunrise.getTime())/60000)%120, mT=tattvas[Math.floor(cMin/24)], sT=tattvas[Math.floor((cMin%24)/4.8)];
+    htm('tattva-svg-container',`<svg viewBox="0 0 100 100" class="w-24 h-24 drop-shadow-[0_0_10px_rgba(255,255,255,0.2)]">${mT.svg}<g transform="translate(25,25) scale(0.5)">${sT.svg}</g></svg>`);
+    txt('tattva-name',mT.name);col('tattva-name',mT.color);txt('tattva-subname',`Sub-Element: ${sT.name}`);
+    htm('tattva-desc',`<strong>Main:</strong> ${mT.desc}<br><br><strong>Sub:</strong> ${sT.desc}`);
+    let rMs=(4.8*60000)-((cMin%4.8)*60000);txt('tattva-timer',`${pad(Math.floor(rMs/60000))}:${pad(Math.floor(rMs/1000)%60)}`);
+    
+    updateLiveResonance(ctx);
+    updateTemporalCycles(ctx, now);
+    update3DPlanet(ctx.cP);
+}
+
+// Geolocation Handling
+const setLocSt=(t,y,c)=>{txt('location-status',t);txt('location-type',y);el('status-indicator').className=`w-3 h-3 rounded-full ${c}`},setLoc=(lt,ln,s)=>{userLat=lt;userLon=ln;setLocSt(s==='precise'?"Aligned":s==='ip'?"Approximate":"Fallback",s==='precise'?"Precise GPS":s==='ip'?"IP Location":"Default",s==='precise'?"bg-green-500 shadow-[0_0_8px_#22c55e]":s==='ip'?"bg-blue-400 shadow-[0_0_8px_#60a5fa]":"bg-red-500");calculateAstroData()};
+const fetchIP=async()=>{setLocSt("Locating...","Connecting GeoJS","bg-yellow-500 animate-pulse");try{let r=await fetch('https://get.geojs.io/v1/ip/geo.json'),d=await r.json();setLoc(+d.latitude,+d.longitude,'ip')}catch(e){setLoc(51.49,0,'error')}};
+const requestLocation=()=>{setLocSt("Locating...","Requesting GPS...","bg-yellow-500 animate-pulse");if("geolocation" in navigator)navigator.geolocation.getCurrentPosition(p=>setLoc(p.coords.latitude,p.coords.longitude,'precise'),()=>fetchIP(),{timeout:5000,maximumAge:60000});else fetchIP()};
+
+// 3D Initialization & Update Engine
+function init3D() {
+    const container = el('planet-3d-container');
+    if(!container) return;
+    
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+    camera.position.z = 4.5;
+    
+    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    container.appendChild(renderer.domElement);
+
+    const aLight = new THREE.AmbientLight(0xffffff, 0.5);
+    scene.add(aLight);
+    const dLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    dLight.position.set(5, 3, 5);
+    scene.add(dLight);
+
+    const geo = new THREE.SphereGeometry(1.2, 32, 32);
+    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, metalness: 0.2 });
+    planetMesh = new THREE.Mesh(geo, mat);
+    scene.add(planetMesh);
+
+    const ringGeo = new THREE.RingGeometry(1.6, 2.3, 32);
+    const ringMat = new THREE.MeshStandardMaterial({ color: 0xd2b48c, side: THREE.DoubleSide, transparent: true, opacity: 0.8 });
+    ringMesh = new THREE.Mesh(ringGeo, ringMat);
+    ringMesh.rotation.x = Math.PI / 2.2;
+    scene.add(ringMesh);
+    ringMesh.visible = false;
+
+    const animate = () => {
+        requestAnimationFrame(animate);
+        if(planetMesh) planetMesh.rotation.y += 0.003;
+        if(ringMesh && ringMesh.visible) ringMesh.rotation.z -= 0.001;
+        renderer.render(scene, camera);
+    };
+    animate();
+    
+    window.addEventListener('resize', () => {
+        if(!container || !camera || !renderer) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+}
+
+function update3DPlanet(pName) {
+    if(current3DPlanet === pName || !planetMesh) return;
+    current3DPlanet = pName;
+    const colors = {
+        "Saturn": { c: 0xcab287, e: 0x000000, r: true },
+        "Jupiter": { c: 0xc88b3a, e: 0x000000, r: false },
+        "Mars": { c: 0xc1440e, e: 0x220000, r: false },
+        "Sun": { c: 0xffcc00, e: 0xcc5500, r: false },
+        "Venus": { c: 0xe6b800, e: 0x000000, r: false },
+        "Mercury": { c: 0x8c8c8c, e: 0x000000, r: false },
+        "Moon": { c: 0xe0e0e0, e: 0x111111, r: false }
+    };
+    let cfg = colors[pName] || { c: 0xffffff, e: 0x000000, r: false };
+    planetMesh.material.color.setHex(cfg.c);
+    planetMesh.material.emissive.setHex(cfg.e);
+    ringMesh.visible = cfg.r;
+}
+
+const updateClock=()=>{let n=new Date();txt('live-clock',n.toLocaleTimeString());if(userLat)calculateAstroData();};
+window.onload=()=>{try{init3D()}catch(e){console.warn("3D view off:",e.message)}updateClock();clockInterval=setInterval(updateClock,1000);requestLocation()};
+</script>
+</body>
+</html>

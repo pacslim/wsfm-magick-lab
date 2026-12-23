@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Interactive folk Crossroads Wheel inspired by place-based, ancestral, and Southern conjure practice. Seasonal cycle through local land, dirt, footprints, and light/dark balance. Gift for the House of Witchcraft community.">
+  <title>Folk Crossroads Wheel — Place, Dirt & Ancestral Seasons</title>
+  <script>
+  (function () {
+    try {
+      var s = {};
+      try { s = JSON.parse(localStorage.getItem('readerSettings') || '{}') || {}; } catch (e) {}
+      var theme = s.theme || 'dark';
+      var root = document.documentElement;
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var dark = theme === 'dark' || (theme === 'auto' && prefersDark);
+      root.classList.toggle('dark', !!dark);
+      if (theme === 'auto') root.removeAttribute('data-reader-theme');
+      else root.setAttribute('data-reader-theme', theme);
+    } catch (e) {}
+  })();
+  </script>
+  <style>
+    :root {
+      --z-base: 0;
+      --z-top: 50;
+      --z-skip: 70;
+      --color-bg: #0f172a;
+      --color-bg-soft: #1e293b;
+      --color-text: #f1f5f9;
+      --color-text-soft: #94a3b8;
+      --color-edge: #334155;
+      --color-accent: #c4b5fd;
+      --color-earth: #92400e;
+      --color-air: #0ea5e9;
+      --color-fire: #dc2626;
+      --color-water: #1d4ed8;
+      --color-spirit: #6d28d9;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .dark {
+      --color-bg: #0c1222;
+      --color-bg-soft: #151b2e;
+      --color-text: #e2e8f0;
+      --color-text-soft: #a5b4fc;
+      --color-edge: #312e81;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--color-bg); color: var(--color-text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5; }
+    .skip {
+      position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; z-index: var(--z-skip);
+    }
+    .skip:focus { left: 1rem; top: 1rem; width: auto; height: auto; background: var(--color-accent); color: #000; padding: 0.5rem 1rem; }
+    header {
+      display: flex; justify-content: space-between; align-items: center; padding: var(--space-md) var(--space-lg);
+      background: var(--color-bg-soft); border-bottom: 1px solid var(--color-edge); position: sticky; top: 0; z-index: var(--z-top);
+    }
+    header nav { display: flex; gap: 0.4rem; }
+    body.view-book #wheel-app,
+    body.view-book #info-panel { display: none; }
+    body.view-book #book { display: block; }
+    #book { scroll-margin-top: 4.5rem; }
+    .theme-btn { background: transparent; border: 1px solid var(--color-edge); color: var(--color-text); padding: 0.35rem 0.75rem; border-radius: 6px; cursor: pointer; }
+    .theme-btn:focus-visible { outline: 2px solid var(--color-accent); }
+    main { max-width: 1400px; margin: 0 auto; padding: var(--space-lg); display: grid; grid-template-columns: 1fr 320px; gap: var(--space-lg); }
+    @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+    .wheel-wrap {
+      position: relative; width: 100%; max-width: 720px; margin: 0 auto;
+      background: radial-gradient(circle at center, #2a1848 0%, #120c22 42%, #070510 78%);
+      border-radius: 16px; border: 1px solid #a78bfa;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(251,191,36,0.35), 0 18px 50px rgba(0,0,0,0.55);
+    }
+    .wheel-wrap.mode-3d {
+      perspective: 1000px;
+      perspective-origin: 50% 50%;
+    }
+    .wheel-wrap.mode-3d #wheel {
+      transform: rotateX(48deg);
+      transform-origin: 50% 50%;
+    }
+    .wheel-wrap:fullscreen {
+      max-width: 100vw; width: 100vw; height: 100vh; border-radius: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .wheel-wrap:fullscreen #wheel { max-height: 92vh; width: auto; }
+    #fsClose {
+      display: none; position: absolute; top: 12px; right: 16px; z-index: 20;
+      background: rgba(0,0,0,0.6); color: #fff; border: 1px solid #c4b5fd; border-radius: 50%;
+      width: 36px; height: 36px; font-size: 1.2rem; cursor: pointer;
+    }
+    .wheel-wrap:fullscreen #fsClose { display: block; }
+    #wheel {
+      display: block; width: 100%; height: auto; cursor: grab;
+    }
+    #wheel:active { cursor: grabbing; }
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-top: var(--space-md);
+    }
+    button {
+      background: var(--color-bg-soft); color: var(--color-text); border: 1px solid var(--color-edge);
+      padding: 0.45rem 0.9rem; border-radius: 6px; cursor: pointer; font: inherit;
+    }
+    button:hover, button:focus-visible { border-color: #fbbf24; color: #fde68a; outline: none; }
+    button[aria-pressed="true"] { background: #312e81; border-color: var(--color-accent); }
+    #info-panel {
+      background: var(--color-bg-soft); border: 1px solid var(--color-edge); border-radius: 12px; padding: var(--space-lg);
+      max-height: 70vh; overflow: auto;
+    }
+    #info-panel h2 { margin-top: 0; font-size: 1.1rem; color: var(--color-accent); }
+    .element-tag {
+      display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; margin-right: 0.35rem;
+    }
+    .systems { grid-column: 1 / -1; background: var(--color-bg-soft); border: 1px solid var(--color-edge); border-radius: 12px; padding: var(--space-lg); }
+    .systems h2 { margin-top: 0; color: var(--color-accent); }
+    .systems h3 { margin-bottom: 0.25rem; }
+    .note { font-size: 0.9rem; color: var(--color-text-soft); margin-top: 1rem; }
+    footer { text-align: center; padding: var(--space-lg); color: var(--color-text-soft); font-size: 0.85rem; border-top: 1px solid var(--color-edge); }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <h1>Folk Crossroads</h1>
+    <nav aria-label="App views">
+      <button type="button" id="viewWheel" aria-pressed="true">Wheel</button>
+      <button type="button" id="viewBook" aria-pressed="false">Book of Correspondences</button>
+    </nav>
+    <button class="theme-btn" id="themeToggle" type="button">Theme</button>
+  </header>
+  <main id="main">
+    <section id="wheel-app" aria-labelledby="wheel-heading">
+      <h2 id="wheel-heading" style="position:absolute;left:-9999px;">Interactive seasonal wheel</h2>
+      <div class="wheel-wrap" id="wheelWrap">
+        <button type="button" id="fsClose" aria-label="Close fullscreen">×</button>
+        <canvas id="wheel" width="720" height="720" role="img" aria-label="Traditional Crossroads Wheel of the seasons with classical elements and moon phases. Drag to rotate, click a sector for details."></canvas>
+        <div id="hoverTip" style="display:none;position:absolute;background:rgba(10,6,20,0.95);color:#e9d5ff;border:1px solid #c4b5fd;border-radius:8px;padding:0.4rem 0.65rem;font-size:0.8rem;max-width:220px;pointer-events:none;z-index:10;"></div>
+      </div>
+      <div class="controls">
+        <button type="button" id="modeBtn" aria-pressed="false">3D view</button>
+        <button type="button" id="fullBtn">Enlarge</button>
+        <button type="button" id="zodiacSpinBtn">Spin zodiac</button>
+        <button type="button" id="planetSpinBtn">Spin planets</button>
+        <button type="button" id="moonSpinBtn">Spin moons</button>
+        <button type="button" id="lockBtn" aria-pressed="true">Unlock rings</button>
+        <button type="button" id="driftBtn" aria-pressed="false">Drift</button>
+        <button type="button" id="resetBtn">Reset rotation</button>
+        <button type="button" id="prevBtn">Previous</button>
+        <button type="button" id="nextBtn">Next</button>
+      </div>
+      <p class="note">Drag to turn the wheel. Hover a ring for its name. Click a season or the center to open that correspondence. Drift turns the rings slowly. Arrow keys rotate. Enter selects.</p>
+    </section>
+    <aside id="info-panel" aria-live="polite">
+      <h2 id="panel-title">The Center — Crossroads & Spirit</h2>
+      <div id="details">
+        <p>The fifth element and the hedge itself. Stand in the between: road fork, threshold, dusk, or the edge of sleep. One clear ask. Leave a plain offering. Do not bargain in panic. Wash your hands and name your return.</p>
+      </div>
+    </aside>
+    <section class="systems" aria-labelledby="sys-heading">
+      <h2 id="sys-heading">Folk Crossroads Systems — Place, Dirt & Ancestry</h2>
+      <p>This wheel is offered as a gift in the spirit of Taren S’s Folk Witch Wheel of the Year and the House of Witchcraft Crossroads tradition. Seasonal celebration does not have to follow one fixed calendar. Connect to the dirt under your feet, the trees in your yard, the birds that return, the flowers that bloom where you live, and the ancestors who walked the same ground. Make the wheel yours.</p>
+
+      <h3>Knowledge Graph of Correspondences</h3>
+      <p>There are usually 12 or 13 full moons in a year. Traditional North American almanac names are calculated dynamically. Harvest Moon = the full moon nearest the September equinox. Blue Moon = the second full moon in a calendar month. Click any numbered moon for details. Use the year controls to look ahead.</p>
+      <div id="moon-tracker" style="display:flex;flex-wrap:wrap;gap:0.35rem;margin:0.5rem 0 1rem;"></div>
+      <p class="note">Dates use a synodic-month approximation anchored to the known 2026 full moons (accurate to about a day for nearby years). Zodiac signs are approximate by month. Rename any moon for your own land and ancestors. Inspired by the 13 Moons to the Crossroads community.</p>
+
+      <h3>Knowledge Graph of Correspondences</h3>
+      <p>A living map of how seasons, elements, dirt practices, moons, and offerings connect. Click a node to highlight its links.</p>
+      <div id="kg-wrap" style="position:relative;width:100%;height:420px;background:#0a0614;border:1px solid var(--color-edge);border-radius:12px;overflow:hidden;margin:0.75rem 0;">
+        <svg id="kg" width="100%" height="100%" viewBox="0 0 800 420" style="display:block;"></svg>
+      </div>
+      <p class="note" id="kg-info">Click any node. The graph shows the main correspondences held in this wheel.</p>
+      <ul>
+        <li>Plain and local: bread, clean water, a coin, seasonal flowers or herbs, a little alcohol if the place accepts it. No trash.</li>
+        <li>Dirt offerings: a pinch of your own yard dirt, or a small amount taken and returned with thanks.</li>
+        <li>Ancestral: food the dead would recognize, left at the threshold, a family plot edge, or a quiet crossroads.</li>
+        <li>After: wash hands, eat, name your return, journal before interpreting.</li>
+      </ul>
+      <p class="note">Inspired by the folk, place-based, and Crossroads approach of Taren S and the House of Witchcraft community. Not an official teaching of the House. Nothing here binds the unwilling or targets a living person. All work is for consenting adults. Give credit where stories and practices come from.</p>
+      <h3>Living Book of Correspondences</h3>
+      <div id="living-book">
+        <p class="note">Select a sector on the wheel. Only the correspondences for that selection appear here and in the knowledge graph.</p>
+      </div>
+    <details id="book" style="margin-top:1.25rem;" open>
+      <summary style="cursor:pointer;font-weight:600;color:var(--color-accent);">Open the linear Book of Correspondences</summary>
+      <div style="margin-top:1rem;">
+        <h3>Classical elements in the Crossroads</h3>
+        <table style="width:100%;border-collapse:collapse;font-size:0.92rem;margin:0.5rem 0;">
+          <thead><tr><th style="border:1px solid var(--color-edge);padding:0.4rem;text-align:left;">Element</th><th style="border:1px solid var(--color-edge);padding:0.4rem;text-align:left;">Direction / Season lean</th><th style="border:1px solid var(--color-edge);padding:0.4rem;text-align:left;">Folk / dirt reading</th><th style="border:1px solid var(--color-edge);padding:0.4rem;text-align:left;">Typical offerings</th></tr></thead>
+          <tbody>
+            <tr><td style="border:1px solid var(--color-edge);padding:0.4rem;">Earth</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">North · Winter stillness</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Bones of the land, stones, roots, buried ancestors, the dirt underfoot</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Bread, grain, a pinch of yard or field dirt</td></tr>
+            <tr><td style="border:1px solid var(--color-edge);padding:0.4rem;">Air</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">East · Spring breath</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Wind, smoke of the offering, first ideas, speaking the ask once</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Incense smoke, early flowers, spoken word</td></tr>
+            <tr><td style="border:1px solid var(--color-edge);padding:0.4rem;">Fire</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">South · Summer peak</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Will, hearth, candle, transformation, midsummer light</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Candle, small fire, honey, bright flowers</td></tr>
+            <tr><td style="border:1px solid var(--color-edge);padding:0.4rem;">Water</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">West · Autumn emotion</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Wells, rain, tears, rivers that cross paths, scrying</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Clean water, wine, milk, apples</td></tr>
+            <tr><td style="border:1px solid var(--color-edge);padding:0.4rem;">Spirit</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Center · The between</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">The crossroads, the hedge, the veil, the place of choice</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">One plain offering left and not retrieved</td></tr>
+          </tbody>
+        </table>
+        <h3>Seasonal cycle (folk Crossroads reading)</h3>
+        <table style="width:100%;border-collapse:collapse;font-size:0.92rem;margin:0.5rem 0;">
+          <thead><tr><th style="border:1px solid var(--color-edge);padding:0.4rem;text-align:left;">Season</th><th style="border:1px solid var(--color-edge);padding:0.4rem;text-align:left;">Element lean</th><th style="border:1px solid var(--color-edge);padding:0.4rem;text-align:left;">Core practice</th><th style="border:1px solid var(--color-edge);padding:0.4rem;text-align:left;">Plain offerings</th></tr></thead>
+          <tbody>
+            <tr><td style="border:1px solid var(--color-edge);padding:0.4rem;">Season of the Dead (late Oct–Nov)</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Spirit / Ancestors</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Ancestral remembrance, crossroads or threshold offerings, graveyard-adjacent work with manners</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Bread, dark drink, apples, coin or key, pinch of dirt</td></tr>
+            <tr><td style="border:1px solid var(--color-edge);padding:0.4rem;">Dark & Light Turning (Winter Solstice)</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Earth / Fire</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Hearth tending, marking the return of light, quiet ancestral notes</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Evergreen, warm drink, candle, yard dirt</td></tr>
+            <tr><td style="border:1px solid var(--color-edge);padding:0.4rem;">First Light & Cleansing (early Feb)</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Air / Fire</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Threshold sweeping, candle vows, preparing seeds</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Milk or water, white/yellow candle, oatcakes</td></tr>
+            <tr><td style="border:1px solid var(--color-edge);padding:0.4rem;">Hands in the Dirt (Spring Equinox)</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Earth / Air</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Planting seeds and intentions in the soil, footprint work</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Seeds, eggs, local flowers, yard dirt returned</td></tr>
+            <tr><td style="border:1px solid var(--color-edge);padding:0.4rem;">Rising Sap & Fire (early May)</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Fire / Water</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Small fire or candle, flower offerings, consent and clear desire</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Local blooms, milk/honey, red or white candle</td></tr>
+            <tr><td style="border:1px solid var(--color-edge);padding:0.4rem;">Abundance & Light Peak (Summer Solstice)</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Fire</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Gathering yard flowers and herbs, abundance picnic, noting the turn toward dark</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Local flowers/herbs, honey, gold candle</td></tr>
+            <tr><td style="border:1px solid var(--color-edge);padding:0.4rem;">First Bread & Thanks (early Aug)</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Earth / Fire</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Bread offering, first harvest gratitude to the land</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Fresh bread, grain, golden candle, field-edge dirt</td></tr>
+            <tr><td style="border:1px solid var(--color-edge);padding:0.4rem;">Second Harvest & Accounting (Autumn Equinox)</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Water / Earth</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Looking back, finishing work, storing what will carry you</td><td style="border:1px solid var(--color-edge);padding:0.4rem;">Apples, wine or cider, bread, path dirt</td></tr>
+          </tbody>
+        </table>
+        <p class="note">These are living cycles, not fixed sabbat names. Add your own family feast days, first frost, first bloom, and ancestral remembrance dates.</p>
+        <h3>Dirt, footprints & crossroads</h3>
+        <ul>
+          <li><strong>Crossroads dirt</strong> — Taken with respect from a fork or threshold. For decision, opening, or spirit contact. Speak once, leave an offering, step back.</li>
+          <li><strong>Footprint / purposeful dirt</strong> — From a path someone walked, a doorway, or a place of intention.</li>
+          <li><strong>Graveyard dirt</strong> — Ancestral or spirit work only. Ask permission, leave an offering, take only a small amount from the edge or roots of a tree.</li>
+          <li><strong>Yard / field-edge dirt</strong> — The dirt under your own feet. Returned with thanks.</li>
+        </ul>
+        <h3>Rules of the road</h3>
+        <ul>
+          <li>One named purpose. One ask.</li>
+          <li>Leave something plain. No trash.</li>
+          <li>Do not bring every presence home. A companion is chosen and agreed; a crossroads contact is thanked and left.</li>
+          <li>After: wash hands, eat, speak the return. Journal before interpreting.</li>
+        </ul>
+        <h3>13 Moons (year and a day)</h3>
+        <p>Thirteen full moons mark a year and a day — the time used in the House of Witchcraft / 13 Moons to the Crossroads community to know a path, a place, or a change across every season. It is a journey, not a race. Name the moons further for your own land.</p>
+        <h3>Light and dark in balance</h3>
+        <p>The Crossroads tradition celebrates both. Neither is rejected. Honor the light half and the dark half, the growing and the dying, the ancestor and the living land. Stand in the between.</p>
+        <h3>Quick offering list (plain & local)</h3>
+        <ul>
+          <li>Bread or cakes</li>
+          <li>Clean water</li>
+          <li>A coin</li>
+          <li>Seasonal flowers or herbs from your land</li>
+          <li>A little alcohol if the place accepts it</li>
+          <li>A pinch of dirt (crossroads, footprint, or yard) returned with respect</li>
+          <li>Optional: Psalm 91 spoken in full</li>
+        </ul>
+      </div>
+    </details>
+    </section>
+  </main>
+  <footer>
+    <details>
+      <summary style="cursor:pointer;font-weight:600;">Static reference (Southern folk lens, Psalm 91, full Book of Correspondences)</summary>
+      <div style="text-align:left;max-width:860px;margin:1rem auto;padding:0 1rem;">
+        <h3>Southern folk / conjure lens</h3>
+        <ul>
+          <li><strong>Crossroads dirt</strong> — Gathered with respect from a fork or threshold. Speak once, leave an offering, step back.</li>
+          <li><strong>Footprint / purposeful dirt</strong> — From a path, doorway, or place of intention.</li>
+          <li><strong>Graveyard dirt</strong> — Ancestral work only, with permission, manners, and an offering left.</li>
+          <li><strong>Light and dark in balance</strong> — Both honored.</li>
+        </ul>
+        <h3>Psalm 91 (full text)</h3>
+        <div style="font-size:0.92rem;line-height:1.5;">
+          <p>He that dwelleth in the secret place of the most High shall abide under the shadow of the Almighty.</p>
+          <p>I will say of the Lord, He is my refuge and my fortress: my God; in him will I trust.</p>
+          <p>Surely he shall deliver thee from the snare of the fowler, and from the noisome pestilence.</p>
+          <p>He shall cover thee with his feathers, and under his wings shalt thou trust: his truth shall be thy shield and buckler.</p>
+          <p>Thou shalt not be afraid for the terror by night; nor for the arrow that flieth by day;</p>
+          <p>Nor for the pestilence that walketh in darkness; nor for the destruction that wasteth at noonday.</p>
+          <p>A thousand shall fall at thy side, and ten thousand at thy right hand; but it shall not come nigh thee.</p>
+          <p>Only with thine eyes shalt thou behold and see the reward of the wicked.</p>
+          <p>Because thou hast made the Lord, which is my refuge, even the most High, thy habitation;</p>
+          <p>There shall no evil befall thee, neither shall any plague come nigh thy dwelling.</p>
+          <p>For he shall give his angels charge over thee, to keep thee in all thy ways.</p>
+          <p>They shall bear thee up in their hands, lest thou dash thy foot against a stone.</p>
+          <p>Thou shalt tread upon the lion and adder: the young lion and the dragon shalt thou trample under feet.</p>
+          <p>Because he hath set his love upon me, therefore will I deliver him: I will set him on high, because he hath known my name.</p>
+          <p>He shall call upon me, and I will answer him: I will be with him in trouble; I will deliver him, and honour him.</p>
+          <p>With long life will I satisfy him, and shew him my salvation.</p>
+          <p class="note">King James Version. One traditional tool among others.</p>
+        </div>
+        <h3>Legend / Lexicon</h3>
+        <ul>
+          <li><strong>Degrees ring</strong> — Outer 0–360° scale, luopan style. Larger rings turn more slowly.</li>
+          <li><strong>Seasons / Wheel of the Year</strong> — Eight folk cycles, each paired with the common northern festival: Samhain (31 Oct), Yule (21 Dec), Imbolc (1 Feb), Ostara (21 Mar), Beltane (1 May), Litha (21 Jun), Lammas (1 Aug), Mabon (21 Sep). Quarter days are the solstices and equinoxes. Cross-quarter days are the four midpoints. Southern Hemisphere practice often shifts these six months. Folk names stay primary; the festival name is the shared calendar mark.</li>
+          <li><strong>Elements</strong> — ✶ Spirit · 🜃 Earth · 🜁 Air · 🜂 Fire · 🜄 Water.</li>
+          <li><strong>13 Moon names</strong> — Wolf, Snow, Worm, Pink, Flower, Blue, Strawberry (Straw), Buck, Sturgeon (Sturg), Harvest (Harv), Hunter’s (Hunt), Beaver (Beav), Cold. Traditional North American almanac names.</li>
+          <li><strong>13 Moon phases</strong> — 🌑 New · 🌒 Waxing Crescent · 🌓 First Quarter · 🌔 Waxing Gibbous · 🌕 Full · 🌖 Waning Gibbous · 🌗 Last Quarter · 🌘 Waning Crescent (repeated to fill thirteen).</li>
+          <li><strong>Western Zodiac</strong> — ♈ Aries · ♉ Taurus · ♊ Gemini · ♋ Cancer · ♌ Leo · ♍ Virgo · ♎ Libra · ♏ Scorpio · ♐ Sagittarius · ♑ Capricorn · ♒ Aquarius · ♓ Pisces.</li>
+          <li><strong>Planetary rulers</strong> — ♂ Mars · ♀ Venus · ☿ Mercury · ☽ Moon · ☉ Sun · ♃ Jupiter · ♄ Saturn. Aligned to the signs.</li>
+          <li><strong>Eight Winds</strong> — N · NE · E · SE · S · SW · W · NW. Standard wind directions, innermost before the core.</li>
+          <li><strong>Triple forms</strong> — Three equal parts: Virgin / Mother / Elder (Crone) and Past / Present / Future. Also readable as the three roads of Hecate’s crossroads.</li>
+          <li><strong>Daisy wheel</strong> — Six-petal hexafoil behind the cross. A protective mark cut into wood and lead (chests, hearth boards, charms). The eight season spokes are the sun-wheel form of the same idea. A small bronze wheel amulet is the older cousin: outer ring, inner ring, spokes.</li>
+          <li><strong>Crossroads core</strong> — Equal-armed occult cross with a small circle at the meeting point, set on the daisy wheel. The fifth element and the place between: one clear ask, plain offering, name your return. Suited to Hecate, hedge, and crossroads work.</li>
+          <li><strong>Locked rings</strong> — Default: turning one ring moves the others at relative speeds. Unlock to spin a single ring alone.</li>
+          <li><strong>Psalm 91</strong> — Optional traditional tool for protection and refuge. Full text in this footer.</li>
+        </ul>
+        <ul>
+          <li>Earth — North · Winter · bones, roots, yard dirt · bread, grain</li>
+          <li>Air — East · Spring · wind, first ideas · smoke, early flowers</li>
+          <li>Fire — South · Summer · will, hearth · candle, honey</li>
+          <li>Water — West · Autumn · wells, tears · clean water, wine, apples</li>
+          <li>Spirit — Center · the between · one plain offering left</li>
+        </ul>
+        <p class="note">Offline single-file tool. Inspired by place-based ancestral practice and the House of Witchcraft 13 Moons to the Crossroads community (Taren S). Not an official House teaching.</p>
+      </div>
+    </details>
+  </footer>
+  <script>
+  const sectors = [
+    {
+      name: "Season of the Dead",
+      short: "Late Oct – Nov",
+      wheel: "Samhain · 31 Oct",
+      element: "Spirit · Ancestors · Crossroads",
+      colors: ["#1a0a2e", "#4c1d95"],
+      tagColor: "#6d28d9",
+      seasonalColors: "Black, deep purple, bone, late autumn leaves",
+      symbols: "Ancestors, crossroads, dirt, footprints, apples, keys, quiet table",
+      deities: "Ancestors, road spirits, the dead who walked this land",
+      bosNotes: "Folk practice: the veil is close. Many mark this as the Season of the Dead rather than a single named sabbat. Personal ancestral days and local harvest-end dates matter as much as any fixed calendar.",
+      desc: "Ancestors and the spirits of place walk nearest. Work at a quiet crossroads, threshold, or family plot edge. Leave food they would recognize. Speak once. Step back.",
+      practices: ["Ancestral remembrance & silent supper", "Crossroads or threshold offerings", "Graveyard-adjacent work with manners", "Finishing what needs to be finished before winter"],
+      offerings: [
+        "Bread, cakes, or food the dead would know",
+        "A little whiskey, wine, or dark drink",
+        "Apples or late fruit from the land",
+        "A coin or key left at a fork",
+        "A pinch of crossroads or yard dirt returned with thanks",
+        "Optional: Psalm 91 spoken in full for protection or remembrance"
+      ]
+    },
+    {
+      name: "Dark & Light Turning",
+      short: "Winter Solstice / Yule",
+      wheel: "Yule · 21 Dec",
+      element: "Earth · Fire · Stillness",
+      colors: ["#1c1917", "#b45309"],
+      tagColor: "#92400e",
+      seasonalColors: "Deep red, evergreen, gold, bone white",
+      symbols: "Hearth, evergreen, candle, dirt under frost, sun returning",
+      deities: "Ancestors of the house, the returning light, land spirits in winter",
+      bosNotes: "Folk mark: the longest night and the slow return of light. Some light a candle or sit with the hearth. Personal family winter days sit alongside the solstice.",
+      desc: "Light returns in the dark. Keep the hearth, tend the house, and leave a small earth offering at the threshold or quiet road edge. Hands in the cold dirt if the ground allows.",
+      practices: ["Hearth tending", "Quiet ancestral notes", "Marking the return of light", "Threshold protection with dirt or evergreen"],
+      offerings: [
+        "Evergreen or holly from your land",
+        "Warm milk, spiced drink, or bread",
+        "A candle left burning safely then extinguished",
+        "A pinch of yard or crossroads dirt",
+        "Grain or oats",
+        "Optional: Psalm 91 spoken at the door"
+      ]
+    },
+    {
+      name: "First Light & Cleansing",
+      short: "Early Feb / Imbolc",
+      wheel: "Imbolc · 1 Feb",
+      element: "Air · Fire · Threshold",
+      colors: ["#0c4a6e", "#f59e0b"],
+      tagColor: "#0ea5e9",
+      seasonalColors: "White, pale yellow, soft flame, early green",
+      symbols: "Candle, milk, threshold, broom, early flowers",
+      deities: "House spirits, the returning maiden energy, Brigid if she is yours",
+      bosNotes: "Folk cleansing of tools, self, and doorway. Many simply sweep the threshold, light a candle, and speak what they are ready to begin.",
+      desc: "Clear the threshold. Light a candle. Speak any vow into the cold air. Good time to wash old road-work from the hands and the dirt.",
+      practices: ["Threshold sweeping & cleansing", "Candle vows", "Milk or water offerings", "Preparing tools and seeds"],
+      offerings: [
+        "Milk, cream, or clean water poured at the door",
+        "A white or yellow candle",
+        "Bread or oatcakes",
+        "Early flowers if they bloom where you live",
+        "A small amount of clean dirt from your own yard",
+        "Optional: a Psalm of cleansing or new beginnings"
+      ]
+    },
+    {
+      name: "Hands in the Dirt",
+      short: "Spring Equinox",
+      wheel: "Ostara · 21 Mar",
+      element: "Earth · Air · Growth",
+      colors: ["#064e3b", "#10b981"],
+      tagColor: "#059669",
+      seasonalColors: "Fresh green, soft yellow, pale blossom, soil brown",
+      symbols: "Seeds, hands in dirt, eggs, first flowers, footprint",
+      deities: "Land spirits, growth, your own ancestral gardeners",
+      bosNotes: "Lived practice: bless seeds, plant intentions while your hands are in the dirt, speak what you want to grow. Local first blooms matter more than any imported name.",
+      desc: "Plant intentions in the soil of your place. Eggs, seeds, or young plants at the edge of the yard or a quiet path. The dirt holds what you plant.",
+      practices: ["Planting seeds & intentions in dirt", "Blessing the growing", "Footprint or path work for new directions", "Noting the first local blooms"],
+      offerings: [
+        "Seeds or young plants set in the ground",
+        "Eggs or honey",
+        "Flowers that grow where you live",
+        "A pinch of your yard dirt returned with the planting",
+        "Clean water",
+        "Optional: a short spoken Psalm while planting"
+      ]
+    },
+    {
+      name: "Rising Sap & Fire",
+      short: "Early May / Beltane",
+      wheel: "Beltane · 1 May",
+      element: "Fire · Water · Desire",
+      colors: ["#7f1d1d", "#e11d48"],
+      tagColor: "#dc2626",
+      seasonalColors: "Bright red, white, vivid green, gold",
+      symbols: "Flowers, fire, ribbons, milk, hawthorn or local blooms",
+      deities: "Fertility of the land, paired powers if they are yours, house spirits",
+      bosNotes: "Folk fire and flower work. Jump a small fire or light a candle. Consent and clear desire only. Use what blooms in your region.",
+      desc: "Passion and the rising of the land. Floral offerings at a fork or doorway. A little milk or honey. Keep the ask simple.",
+      practices: ["Small fire or candle work", "Flower offerings from the land", "Milk & honey", "Creative and desire rites with consent"],
+      offerings: [
+        "Local flowers or hawthorn if it grows near you",
+        "Milk, honey, or cream",
+        "A red or white candle",
+        "Bread or cakes",
+        "A little wine or mead",
+        "Optional: a Psalm of blessing spoken over the fire"
+      ]
+    },
+    {
+      name: "Abundance & Light Peak",
+      short: "Summer Solstice",
+      wheel: "Litha · 21 Jun",
+      element: "Fire · Light Half Turning",
+      colors: ["#9a3412", "#f97316"],
+      tagColor: "#ea580c",
+      seasonalColors: "Gold, bright yellow, orange, sun-warmed earth",
+      symbols: "Sun, yard flowers, picnic, herbs, light half to dark half shift",
+      deities: "The sun at full strength, land spirits in full growth, ancestors of summer",
+      bosNotes: "Lived practice: honor abundance, gather flowers from your own yard or woods for the altar, picnic under a tree. Many note the shift from the light half toward the dark half of the year.",
+      desc: "Peak light and growth. Walk your land, pick what is blooming, and leave a bright offering at the edge or a quiet crossroads. Keep the will measured.",
+      practices: ["Gathering local herbs & flowers", "Abundance picnic or shared meal", "Solar will kept simple", "Noting the turn toward the dark half"],
+      offerings: [
+        "Flowers and herbs from your yard or nearby woods",
+        "Honey or mead",
+        "A gold or orange candle",
+        "Fruit of the season",
+        "A pinch of sun-warmed dirt",
+        "Optional: a Psalm of strength or gratitude"
+      ]
+    },
+    {
+      name: "First Bread & Thanks",
+      short: "Early Aug / Lammas",
+      wheel: "Lammas · 1 Aug",
+      element: "Earth · Fire · Harvest",
+      colors: ["#713f12", "#ca8a04"],
+      tagColor: "#a16207",
+      seasonalColors: "Gold, amber, warm brown, harvest green",
+      symbols: "Bread, grain, first fruits, dirt of the field edge",
+      deities: "Land spirits, harvest ancestors, the grain itself",
+      bosNotes: "Folk first harvest. Bake or break bread and leave a portion at the field edge, road, or threshold. Gratitude to the dirt that grew it.",
+      desc: "First fruits and bread. Thank the land. Leave a piece at the edge of the growing place or a quiet fork. The oven’s fire meets the field’s earth.",
+      practices: ["Bread offering", "First harvest gratitude", "Land spirit thanks", "Preserving what was grown"],
+      offerings: [
+        "Fresh bread or a portion of loaf",
+        "Grain or first fruits",
+        "A golden candle",
+        "Beer or ale",
+        "A pinch of field-edge or yard dirt",
+        "Optional: a Psalm of thanksgiving"
+      ]
+    },
+    {
+      name: "Second Harvest & Accounting",
+      short: "Autumn Equinox",
+      wheel: "Mabon · 21 Sep",
+      element: "Water · Earth · Balance",
+      colors: ["#1e3a8a", "#7c2d12"],
+      tagColor: "#1d4ed8",
+      seasonalColors: "Russet, deep red, gold, wine, soil",
+      symbols: "Apples, wine, scales, late grain, looking back",
+      deities: "Harvest ancestors, the approaching dark, land spirits storing",
+      bosNotes: "Lived practice: look back on the year, finish what needs finishing, store what will carry you. Apples and wine are common; use what your land gives.",
+      desc: "Balance and the second harvest before the Season of the Dead. Close accounts at the crossroads or threshold. Store what you need. Leave thanks.",
+      practices: ["Looking back & finishing work", "Apple or wine offerings", "Storing and preserving", "Quiet preparation for the dead season"],
+      offerings: [
+        "Apples or late fruit",
+        "Wine, cider, or what the land offers",
+        "Bread or grain",
+        "A deep red candle",
+        "A pinch of dirt from the path you walked this year",
+        "Optional: a Psalm of completion or protection"
+      ]
+    }
+  ];
+
+  const canvas = document.getElementById('wheel');
+  const ctx = canvas.getContext('2d');
+  const wrap = document.getElementById('wheelWrap');
+  let rotation = -Math.PI / 2; // seasonal
+  let moonRotation = 0;
+  let zodiacRotation = 0;
+  let planetRotation = 0;
+  let ringsLocked = true;
+  let mode3d = false;
+  let selected = -1; // -1 = center
+  let dragging = false;
+  let lastAngle = 0;
+  let hoverSector = -2;
+  let drifting = false;
+  let driftId = 0;
+
+  function draw() {
+    const w = canvas.width, h = canvas.height;
+    const cx = w / 2, cy = h / 2;
+    const maxR = Math.min(w, h) * 0.48;
+    // Radii from outside in (larger = slower spin, luopan style)
+    const degR = maxR;
+    const seasonR = maxR * 0.88;
+    const elemR = maxR * 0.74;
+    const moonNameR = maxR * 0.62;
+    const moonPhaseR = maxR * 0.50;
+    const zodiacR = maxR * 0.38;
+    const planetR = maxR * 0.26;
+    const windR = maxR * 0.18;
+    const tripleR = maxR * 0.14;
+    const coreR = maxR * 0.09;
+    const yOff = () => 0;
+    ctx.clearRect(0, 0, w, h);
+    // soft ground so ring shadings show
+    ctx.fillStyle = '#0c0818';
+    ctx.fillRect(0, 0, w, h);
+
+    // Degrees band shading
+    ctx.beginPath();
+    ctx.arc(cx, cy - yOff(degR), degR, 0, Math.PI * 2);
+    ctx.arc(cx, cy - yOff(degR), seasonR, 0, Math.PI * 2, true);
+    ctx.fillStyle = 'rgba(120,90,40,0.35)';
+    ctx.fill();
+
+    // Seasons already colored by sector
+
+    // Elements band
+    ctx.beginPath();
+    ctx.arc(cx, cy - yOff(elemR), elemR, 0, Math.PI * 2);
+    ctx.arc(cx, cy - yOff(elemR), moonNameR, 0, Math.PI * 2, true);
+    ctx.fillStyle = 'rgba(80,50,140,0.45)';
+    ctx.fill();
+
+    // Moon names band
+    ctx.beginPath();
+    ctx.arc(cx, cy - yOff(moonNameR), moonNameR, 0, Math.PI * 2);
+    ctx.arc(cx, cy - yOff(moonNameR), moonPhaseR, 0, Math.PI * 2, true);
+    ctx.fillStyle = 'rgba(60,40,110,0.4)';
+    ctx.fill();
+
+    // Moon phases band
+    ctx.beginPath();
+    ctx.arc(cx, cy - yOff(moonPhaseR), moonPhaseR, 0, Math.PI * 2);
+    ctx.arc(cx, cy - yOff(moonPhaseR), zodiacR, 0, Math.PI * 2, true);
+    ctx.fillStyle = 'rgba(40,50,100,0.4)';
+    ctx.fill();
+
+    // Zodiac band
+    ctx.beginPath();
+    ctx.arc(cx, cy - yOff(zodiacR), zodiacR, 0, Math.PI * 2);
+    ctx.arc(cx, cy - yOff(zodiacR), planetR, 0, Math.PI * 2, true);
+    ctx.fillStyle = 'rgba(90,60,20,0.4)';
+    ctx.fill();
+
+    // Planets band
+    ctx.beginPath();
+    ctx.arc(cx, cy - yOff(planetR), planetR, 0, Math.PI * 2);
+    ctx.arc(cx, cy - yOff(planetR), windR, 0, Math.PI * 2, true);
+    ctx.fillStyle = 'rgba(30,70,50,0.45)';
+    ctx.fill();
+
+    // Eight Winds band
+    ctx.beginPath();
+    ctx.arc(cx, cy - yOff(windR), windR, 0, Math.PI * 2);
+    ctx.arc(cx, cy - yOff(windR), coreR, 0, Math.PI * 2, true);
+    ctx.fillStyle = 'rgba(50,70,90,0.4)';
+    ctx.fill();
+
+    // Triple forms band
+    ctx.beginPath();
+    ctx.arc(cx, cy - yOff(tripleR), tripleR, 0, Math.PI * 2);
+    ctx.arc(cx, cy - yOff(tripleR), coreR, 0, Math.PI * 2, true);
+    ctx.fillStyle = 'rgba(90,40,70,0.45)';
+    ctx.fill();
+
+    // Core
+    ctx.beginPath();
+    ctx.arc(cx, cy - yOff(coreR), coreR, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(40,20,70,0.9)';
+    ctx.fill();
+
+    // Degrees outer ring (luopan style, slow) — highest elevation in 3D
+    ctx.beginPath();
+    ctx.arc(cx, cy - yOff(degR), degR, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(251,191,36,0.7)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy - yOff(degR), degR - 12, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(251,191,36,0.35)';
+    ctx.stroke();
+    for (let d = 0; d < 360; d += 10) {
+      const ang = (d * Math.PI / 180) + rotation * 0.25;
+      const len = d % 30 === 0 ? 10 : 5;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(ang) * (degR - 2), cy - yOff(degR) + Math.sin(ang) * (degR - 2));
+      ctx.lineTo(cx + Math.cos(ang) * (degR - 2 - len), cy - yOff(degR) + Math.sin(ang) * (degR - 2 - len));
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = d % 30 === 0 ? 1.5 : 0.7;
+      ctx.stroke();
+      if (d % 30 === 0) {
+        ctx.save();
+        ctx.translate(cx + Math.cos(ang) * (degR - 22), cy - yOff(degR) + Math.sin(ang) * (degR - 22));
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '8px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(d), 0, 0);
+        ctx.restore();
+      }
+    }
+
+    const slice = (Math.PI * 2) / sectors.length;
+    const elemSymbols = ['✶','🜃','🜁','🜂','🜄','🜃','🜂','🜄'];
+    const moonNames = ['Wolf','Snow','Worm','Pink','Flower','Blue','Straw','Buck','Sturg','Harv','Hunt','Beav','Cold'];
+    const moonPhases = ['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘','🌑','🌒','🌓','🌔','🌕'];
+    const zodiac = [{s:'♈',n:'Ari'},{s:'♉',n:'Tau'},{s:'♊',n:'Gem'},{s:'♋',n:'Can'},{s:'♌',n:'Leo'},{s:'♍',n:'Vir'},{s:'♎',n:'Lib'},{s:'♏',n:'Sco'},{s:'♐',n:'Sag'},{s:'♑',n:'Cap'},{s:'♒',n:'Aqu'},{s:'♓',n:'Pis'}];
+    const planets = [{s:'♂',n:'Mar'},{s:'♀',n:'Ven'},{s:'☿',n:'Mer'},{s:'☽',n:'Moo'},{s:'☉',n:'Sun'},{s:'☿',n:'Mer'},{s:'♀',n:'Ven'},{s:'♂',n:'Mar'},{s:'♃',n:'Jup'},{s:'♄',n:'Sat'},{s:'♄',n:'Sat'},{s:'♃',n:'Jup'}];
+
+    // Seasons
+    sectors.forEach((s, i) => {
+      const start = rotation + i * slice;
+      const end = start + slice;
+      const mid = start + slice / 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy - yOff(seasonR), seasonR, start, end);
+      ctx.arc(cx, cy - yOff(seasonR), elemR, end, start, true);
+      ctx.closePath();
+      const g = ctx.createRadialGradient(cx, cy, elemR, cx, cy, seasonR);
+      g.addColorStop(0, s.colors[0]);
+      g.addColorStop(1, s.colors[1]);
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(226,232,240,0.3)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.save();
+      ctx.translate(cx + Math.cos(mid) * ((seasonR + elemR) / 2), cy - yOff(seasonR) + Math.sin(mid) * ((seasonR + elemR) / 2));
+      ctx.rotate(mid + Math.PI / 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(s.name, 0, -6);
+      ctx.font = 'bold 9px Georgia, serif';
+      ctx.fillStyle = '#fde68a';
+      ctx.fillText(s.wheel || '', 0, 8);
+      ctx.restore();
+    });
+
+    // Elements
+    sectors.forEach((s, i) => {
+      const mid = rotation + i * slice + slice / 2;
+      ctx.save();
+      ctx.translate(cx + Math.cos(mid) * ((elemR + moonNameR) / 2), cy - yOff(elemR) + Math.sin(mid) * ((elemR + moonNameR) / 2));
+      ctx.rotate(mid + Math.PI / 2);
+      ctx.fillStyle = '#c4b5fd';
+      ctx.font = '14px serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(elemSymbols[i], 0, 0);
+      ctx.restore();
+    });
+
+    // 13 Moon names
+    const mSlice = (Math.PI * 2) / 13;
+    for (let m = 0; m < 13; m++) {
+      const ang = moonRotation * 0.6 + m * mSlice;
+      ctx.save();
+      ctx.translate(cx + Math.cos(ang) * ((moonNameR + moonPhaseR) / 2), cy - yOff(moonNameR) + Math.sin(ang) * ((moonNameR + moonPhaseR) / 2));
+      ctx.rotate(ang + Math.PI / 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 8px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(moonNames[m], 0, 0);
+      ctx.restore();
+    }
+
+    // 13 Moon phases
+    for (let m = 0; m < 13; m++) {
+      const ang = moonRotation + m * mSlice;
+      ctx.save();
+      ctx.translate(cx + Math.cos(ang) * ((moonPhaseR + zodiacR) / 2), cy - yOff(moonPhaseR) + Math.sin(ang) * ((moonPhaseR + zodiacR) / 2));
+      ctx.font = '12px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(moonPhases[m], 0, 0);
+      ctx.restore();
+    }
+
+    // Zodiac
+    const zSlice = (Math.PI * 2) / 12;
+    zodiac.forEach((z, i) => {
+      const ang = zodiacRotation * 1.4 + i * zSlice;
+      ctx.save();
+      ctx.translate(cx + Math.cos(ang) * ((zodiacR + planetR) / 2), cy - yOff(zodiacR) + Math.sin(ang) * ((zodiacR + planetR) / 2));
+      ctx.rotate(ang + Math.PI / 2);
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold 13px serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(z.s, 0, -2);
+      ctx.font = 'bold 7px Georgia, serif';
+      ctx.fillText(z.n, 0, 8);
+      ctx.restore();
+    });
+
+    // Planets
+    const pSlice = (Math.PI * 2) / 12;
+    planets.forEach((p, i) => {
+      const ang = planetRotation * 1.8 + i * pSlice;
+      ctx.save();
+      ctx.translate(cx + Math.cos(ang) * ((planetR + coreR) / 2), cy - yOff(planetR) + Math.sin(ang) * ((planetR + coreR) / 2));
+      ctx.rotate(ang + Math.PI / 2);
+      ctx.fillStyle = '#86efac';
+      ctx.font = '10px serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(p.s, 0, 0);
+      ctx.restore();
+    });
+
+    // Eight Winds
+    const winds = ['N','NE','E','SE','S','SW','W','NW'];
+    const wSlice = (Math.PI * 2) / 8;
+    winds.forEach((wd, i) => {
+      const ang = rotation * 0.8 + i * wSlice;
+      ctx.save();
+      ctx.translate(cx + Math.cos(ang) * ((windR + coreR) / 2), cy - yOff(windR) + Math.sin(ang) * ((windR + coreR) / 2));
+      ctx.rotate(ang + Math.PI / 2);
+      ctx.fillStyle = '#bae6fd';
+      ctx.font = 'bold 9px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(wd, 0, 0);
+      ctx.restore();
+    });
+
+    // Triple forms — Virgin / Mother / Elder and Past / Present / Future
+    const triples = [
+      {a:'Virgin', b:'Past'},
+      {a:'Mother', b:'Present'},
+      {a:'Elder', b:'Future'}
+    ];
+    const tSlice = (Math.PI * 2) / 3;
+    triples.forEach((t, i) => {
+      const ang = rotation * 0.5 + i * tSlice;
+      ctx.save();
+      ctx.translate(cx + Math.cos(ang) * ((tripleR + coreR) / 2), cy - yOff(tripleR) + Math.sin(ang) * ((tripleR + coreR) / 2));
+      ctx.rotate(ang + Math.PI / 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 9px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(t.a, 0, -4);
+      ctx.font = 'bold 8px Georgia, serif';
+      ctx.fillText(t.b, 0, 7);
+      ctx.restore();
+    });
+
+    // Central disk — solid background, spinning element symbols, no text
+    ctx.beginPath();
+    ctx.arc(cx, cy - yOff(coreR), coreR, 0, Math.PI * 2);
+    ctx.fillStyle = '#1a1030';
+    ctx.fill();
+    ctx.strokeStyle = '#a78bfa';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    // Daisy wheel (hexafoil): the protective mark cut on chests, hearths, and lead charms
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy - yOff(coreR), coreR * 0.92, 0, Math.PI * 2);
+    ctx.clip();
+    const petalR = coreR * 0.46;
+    const cyD = cy - yOff(coreR);
+    ctx.strokeStyle = 'rgba(248,113,113,0.8)';
+    ctx.lineWidth = 1.15;
+    for (let i = 0; i < 6; i++) {
+      const a = -Math.PI / 2 + i * (Math.PI / 3);
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(a) * petalR, cyD + Math.sin(a) * petalR, petalR, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+    const centerItems = ['🜂','🜄','🜃','🜁'];
+    centerItems.forEach((sym, i) => {
+      const ang = planetRotation * 2.2 + i * (Math.PI * 2 / 4);
+      ctx.save();
+      ctx.translate(cx + Math.cos(ang) * (coreR * 0.55), cy - yOff(coreR) + Math.sin(ang) * (coreR * 0.55));
+      ctx.fillStyle = '#e9d5ff';
+      ctx.font = '9px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(sym, 0, 0);
+      ctx.restore();
+    });
+    // fifth element — occult crossroads cross (equal arms + central circle)
+    const arm = coreR * 0.48;
+    const thick = Math.max(2.5, coreR * 0.09);
+    const cyC = cy - yOff(coreR);
+    ctx.strokeStyle = '#fde68a';
+    ctx.lineWidth = thick;
+    ctx.lineCap = 'butt';
+    ctx.beginPath();
+    ctx.moveTo(cx - arm, cyC);
+    ctx.lineTo(cx + arm, cyC);
+    ctx.moveTo(cx, cyC - arm);
+    ctx.lineTo(cx, cyC + arm);
+    ctx.stroke();
+    // central circle — the meeting place
+    ctx.beginPath();
+    ctx.arc(cx, cyC, arm * 0.28, 0, Math.PI * 2);
+    ctx.strokeStyle = '#fde68a';
+    ctx.lineWidth = thick * 0.7;
+    ctx.stroke();
+
+    if (hoverSector >= 0) {
+      const start = rotation + hoverSector * slice;
+      const end = start + slice;
+      ctx.beginPath();
+      ctx.arc(cx, cy, seasonR, start, end);
+      ctx.arc(cx, cy, elemR, end, start, true);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(253,230,138,0.22)';
+      ctx.fill();
+    }
+
+    ctx.strokeStyle = 'rgba(251,191,36,0.55)';
+    ctx.lineWidth = 1;
+    [degR, seasonR, elemR, moonNameR, moonPhaseR, zodiacR, planetR, windR, tripleR, coreR].forEach((r) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+
+    if (selected >= 0) {
+      const start = rotation + selected * slice;
+      const end = start + slice;
+      ctx.beginPath();
+      ctx.arc(cx, cy, seasonR + 3, start, end);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  }
+
+  function canvasLocal(e) {
+    const clientX = e.clientX != null ? e.clientX : e.touches[0].clientX;
+    const clientY = e.clientY != null ? e.clientY : e.touches[0].clientY;
+    const wrapBox = document.getElementById('wheelWrap').getBoundingClientRect();
+    const cw = canvas.offsetWidth;
+    const ch = canvas.offsetHeight;
+    const left = wrapBox.left + (wrapBox.width - cw) / 2;
+    const top = wrapBox.top + (wrapBox.height - ch) / 2;
+    let x = clientX - (left + cw / 2);
+    let y = clientY - (top + ch / 2);
+    if (mode3d) {
+      const P = 1000;
+      const rad = 48 * Math.PI / 180;
+      const c = Math.cos(rad);
+      const s = Math.sin(rad);
+      const denom = c * P + y * s;
+      if (Math.abs(denom) > 1) y = (y * P) / denom;
+    }
+    return { x: x * (canvas.width / cw), y: y * (canvas.height / ch) };
+  }
+
+  function angleFromEvent(e) {
+    const p = canvasLocal(e);
+    return Math.atan2(p.y, p.x);
+  }
+
+  function selectAt(angle) {
+    const slice = (Math.PI * 2) / sectors.length;
+    let a = angle - rotation;
+    while (a < 0) a += Math.PI * 2;
+    while (a >= Math.PI * 2) a -= Math.PI * 2;
+    const idx = Math.floor(a / slice);
+    const dist = Math.hypot(
+      (angle ? 0 : 0), // placeholder
+      0
+    );
+    // simple: if near center treat as center
+    return idx;
+  }
+
+  function showInfo(idx) {
+    selected = idx;
+    const panel = document.getElementById('details');
+    const title = document.getElementById('panel-title');
+    if (idx < 0) {
+      title.textContent = 'The Center — Your Crossroads';
+      panel.innerHTML = `<p>The place between: the fork in the road, the threshold, the dirt under your feet, the edge of sleep or dusk. Stand there with one clear ask. Leave a plain offering. Do not bargain in panic. Wash your hands and name your return.</p>
+        <p><span class="element-tag" style="background:#6d28d9;color:#fff">Spirit · Dirt · Ancestors</span> Liminal space. Make the wheel yours — add the local blooms, family dates, and land cycles that actually touch your life.</p>
+        <h3>Core crossroads & dirt offerings</h3>
+        <ul>
+          <li>Bread or cakes</li>
+          <li>Clean water</li>
+          <li>A coin</li>
+          <li>A little alcohol if the place accepts it</li>
+          <li>Seasonal flowers or herbs from your land</li>
+          <li>A pinch of crossroads, footprint, or yard dirt (taken and returned with respect)</li>
+          <li>Optional: a short Psalm spoken once</li>
+        </ul>
+        <p class="note">Leave it. Step back. Graveyard work only with manners and an offering left. Give credit to the stories and the land.</p>`;
+    } else {
+      const s = sectors[idx];
+      title.textContent = s.name + ' — ' + s.short;
+      panel.innerHTML = `
+        <p><span class="element-tag" style="background:${s.tagColor};color:#fff">${s.element}</span></p>
+        <p><strong>Seasonal colors:</strong> ${s.seasonalColors}</p>
+        <p><strong>Symbols:</strong> ${s.symbols}</p>
+        <p><strong>Deities / faces:</strong> ${s.deities}</p>
+        <p>${s.desc}</p>
+        <p><em>Book of Shadows note:</em> ${s.bosNotes}</p>
+        <h3>Practices</h3>
+        <ul>${s.practices.map(p => `<li>${p}</li>`).join('')}</ul>
+        <h3>Hedge & crossroads offerings</h3>
+        <ul>${s.offerings.map(o => `<li>${o}</li>`).join('')}</ul>
+      `;
+    }
+    draw();
+    updateLiving(idx);
+  }
+
+  function updateLiving(idx) {
+    const book = document.getElementById('living-book');
+    const info = document.getElementById('kg-info');
+    if (!book) return;
+    if (idx < 0) {
+      book.innerHTML = `<p class="note">Center selected — Crossroads, Spirit, dirt, ancestors.</p>
+        <ul><li>One clear ask</li><li>Plain offering left</li><li>Wash hands and name the return</li><li>Optional: Psalm 91</li></ul>`;
+      if (info) info.textContent = 'Center — Crossroads. Graph shows primary links.';
+      drawKG('cross');
+    } else {
+      const s = sectors[idx];
+      book.innerHTML = `
+        <h4>${s.name}</h4>
+        <p><strong>Element:</strong> ${s.element}</p>
+        <p><strong>Colors:</strong> ${s.seasonalColors}</p>
+        <p><strong>Symbols:</strong> ${s.symbols}</p>
+        <p><strong>Faces:</strong> ${s.deities}</p>
+        <p>${s.desc}</p>
+        <h4>Practices</h4>
+        <ul>${s.practices.map(p => `<li>${p}</li>`).join('')}</ul>
+        <h4>Offerings</h4>
+        <ul>${s.offerings.map(o => `<li>${o}</li>`).join('')}</ul>
+      `;
+      if (info) info.textContent = s.name + ' — ' + s.element;
+      const map = {0:'dead',1:'solstice',2:'dirt',3:'dirt',4:'abundance',5:'abundance',6:'abundance',7:'dead'};
+      drawKG(map[idx] || 'cross');
+    }
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    lastAngle = angleFromEvent(e);
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (dragging) {
+      const a = angleFromEvent(e);
+      const delta = a - lastAngle;
+      rotation += delta;
+      if (ringsLocked) {
+        moonRotation += delta * 1.4;
+        zodiacRotation += delta * 1.8;
+        planetRotation += delta * 2.2;
+      }
+      lastAngle = a;
+      draw();
+      return;
+    }
+    showHover(e);
+  });
+
+  function showHover(e) {
+    const tip = document.getElementById('hoverTip');
+    if (!tip) return;
+    const p = canvasLocal(e);
+    const dx = p.x;
+    const dy = p.y;
+    const dist = Math.hypot(dx, dy);
+    const maxR = Math.min(canvas.width, canvas.height) * 0.48;
+    const ang = Math.atan2(dy, dx);
+    let text = '';
+    let nextHover = -2;
+    if (dist > maxR * 0.95) {
+      text = 'Degrees ring — outer luopan scale, 0–360°. Larger rings turn more slowly.';
+    } else if (dist > maxR * 0.74) {
+      const slice = (Math.PI * 2) / sectors.length;
+      let a = ang - rotation;
+      while (a < 0) a += Math.PI * 2;
+      const i = Math.floor(a / slice) % sectors.length;
+      const s = sectors[i];
+      nextHover = i;
+      text = s.name + ' — ' + (s.wheel || '') + '. ' + s.element + '. ' + s.short + '. ' + (s.desc || '').slice(0, 80);
+    } else if (dist > maxR * 0.62) {
+      const elemNames = ['Spirit','Earth','Air','Fire','Water','Earth','Fire','Water'];
+      const slice = (Math.PI * 2) / 8;
+      let a = ang - rotation;
+      while (a < 0) a += Math.PI * 2;
+      const i = Math.floor(a / slice) % 8;
+      text = elemNames[i] + ' — classical element. Alchemical symbol in this ring.';
+    } else if (dist > maxR * 0.50) {
+      const names = ['Wolf','Snow','Worm','Pink','Flower','Blue','Strawberry','Buck','Sturgeon','Harvest','Hunter’s','Beaver','Cold'];
+      const mSlice = (Math.PI * 2) / 13;
+      let a = ang - moonRotation * 0.6;
+      while (a < 0) a += Math.PI * 2;
+      const i = Math.floor(a / mSlice) % 13;
+      text = names[i] + ' Moon — traditional almanac name for this full moon.';
+    } else if (dist > maxR * 0.38) {
+      const phases = ['New','Waxing Crescent','First Quarter','Waxing Gibbous','Full','Waning Gibbous','Last Quarter','Waning Crescent','New','Waxing Crescent','First Quarter','Waxing Gibbous','Full'];
+      const mSlice = (Math.PI * 2) / 13;
+      let a = ang - moonRotation;
+      while (a < 0) a += Math.PI * 2;
+      const i = Math.floor(a / mSlice) % 13;
+      text = phases[i] + ' — moon phase in the 13-moon cycle.';
+    } else if (dist > maxR * 0.26) {
+      const signs = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+      const zSlice = (Math.PI * 2) / 12;
+      let a = ang - zodiacRotation * 1.4;
+      while (a < 0) a += Math.PI * 2;
+      const i = Math.floor(a / zSlice) % 12;
+      text = signs[i] + ' — Western zodiac sign. Planetary ruler sits inward.';
+    } else if (dist > maxR * 0.12) {
+      const planets = ['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter'];
+      const pSlice = (Math.PI * 2) / 12;
+      let a = ang - planetRotation * 1.8;
+      while (a < 0) a += Math.PI * 2;
+      const i = Math.floor(a / pSlice) % 12;
+      text = planets[i] + ' — planetary correspondence for the aligned sign.';
+    } else if (dist > maxR * 0.10) {
+      const winds = ['North','Northeast','East','Southeast','South','Southwest','West','Northwest'];
+      const wSlice = (Math.PI * 2) / 8;
+      let a = ang - rotation * 0.8;
+      while (a < 0) a += Math.PI * 2;
+      const i = Math.floor(a / wSlice) % 8;
+      text = winds[i] + ' — standard eight wind direction.';
+    } else if (dist > maxR * 0.09) {
+      const triples = ['Virgin / Past','Mother / Present','Elder / Future'];
+      const tSlice = (Math.PI * 2) / 3;
+      let a = ang - rotation * 0.5;
+      while (a < 0) a += Math.PI * 2;
+      const i = Math.floor(a / tSlice) % 3;
+      text = triples[i] + ' — one of the three equal parts. Also the three roads of the crossroads.';
+    } else {
+      text = 'Crossroads cross on a daisy wheel. The meeting place and a protective mark. One ask. Plain offering. Name your return.';
+    }
+    tip.textContent = text;
+    tip.style.display = 'block';
+    const box = canvas.getBoundingClientRect();
+    tip.style.left = (e.clientX - box.left + 12) + 'px';
+    tip.style.top = (e.clientY - box.top + 12) + 'px';
+    if (nextHover !== hoverSector) {
+      hoverSector = nextHover;
+      draw();
+    }
+  }
+  canvas.addEventListener('pointerleave', () => {
+    const tip = document.getElementById('hoverTip');
+    if (tip) tip.style.display = 'none';
+    if (hoverSector !== -2) {
+      hoverSector = -2;
+      draw();
+    }
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    if (!dragging) return;
+    dragging = false;
+    const a = angleFromEvent(e);
+    const p = canvasLocal(e);
+    const dx = p.x;
+    const dy = p.y;
+    const dist = Math.hypot(dx, dy);
+    const outer = canvas.width * 0.46;
+    const core = outer * 0.20;
+    if (dist < core * 1.4) {
+      showInfo(-1);
+    } else if (dist < outer + 10) {
+      const slice = (Math.PI * 2) / sectors.length;
+      let ang = Math.atan2(dy, dx) - rotation;
+      while (ang < 0) ang += Math.PI * 2;
+      const idx = Math.floor(ang / slice) % sectors.length;
+      showInfo(idx);
+    }
+  });
+
+  document.getElementById('modeBtn').addEventListener('click', () => {
+    mode3d = !mode3d;
+    wrap.classList.toggle('mode-3d', mode3d);
+    document.getElementById('modeBtn').setAttribute('aria-pressed', mode3d);
+    document.getElementById('modeBtn').textContent = mode3d ? '2D view' : '3D view';
+    if (mode3d) {
+      canvas.style.transform = 'rotateX(48deg)';
+      canvas.style.transformOrigin = '50% 50%';
+      canvas.style.transition = 'transform 0.5s ease';
+      canvas.style.filter = 'drop-shadow(0 6px 6px rgba(0,0,0,0.3))';
+      draw();
+    } else {
+      canvas.style.transform = '';
+      canvas.style.filter = '';
+      draw();
+    }
+  });
+
+  document.getElementById('fsClose')?.addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen?.();
+  });
+  document.getElementById('fullBtn')?.addEventListener('click', () => {
+    const wrap = document.getElementById('wheelWrap');
+    if (!wrap) return;
+    if (!document.fullscreenElement) {
+      wrap.requestFullscreen?.() || wrap.webkitRequestFullscreen?.();
+      document.getElementById('fullBtn').textContent = 'Exit';
+    } else {
+      document.exitFullscreen?.() || document.webkitExitFullscreen?.();
+      document.getElementById('fullBtn').textContent = 'Enlarge';
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    const btn = document.getElementById('fullBtn');
+    if (btn) btn.textContent = document.fullscreenElement ? 'Exit' : 'Enlarge';
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.fullscreenElement) {
+      document.exitFullscreen?.();
+    }
+  });
+  document.getElementById('lockBtn')?.addEventListener('click', () => {
+    ringsLocked = !ringsLocked;
+    const btn = document.getElementById('lockBtn');
+    btn.setAttribute('aria-pressed', ringsLocked);
+    btn.textContent = ringsLocked ? 'Unlock rings' : 'Lock rings';
+  });
+  document.getElementById('zodiacSpinBtn')?.addEventListener('click', () => {
+    const step = Math.PI / 12;
+    zodiacRotation += step;
+    if (ringsLocked) {
+      rotation += step * 0.55;
+      moonRotation += step * 0.8;
+      planetRotation += step * 1.2;
+    }
+    draw();
+  });
+  document.getElementById('planetSpinBtn')?.addEventListener('click', () => {
+    const step = Math.PI / 12;
+    planetRotation += step;
+    if (ringsLocked) {
+      rotation += step * 0.45;
+      moonRotation += step * 0.65;
+      zodiacRotation += step * 0.8;
+    }
+    draw();
+  });
+  document.getElementById('moonSpinBtn')?.addEventListener('click', () => {
+    const step = Math.PI / 13;
+    moonRotation += step;
+    if (ringsLocked) {
+      rotation += step * 0.7;
+      zodiacRotation += step * 1.1;
+      planetRotation += step * 1.4;
+    }
+    draw();
+  });
+  function driftTick() {
+    if (!drifting) return;
+    const step = 0.006;
+    rotation += step;
+    if (ringsLocked) {
+      moonRotation += step * 1.4;
+      zodiacRotation += step * 1.8;
+      planetRotation += step * 2.2;
+    }
+    draw();
+    driftId = requestAnimationFrame(driftTick);
+  }
+  document.getElementById('driftBtn')?.addEventListener('click', () => {
+    drifting = !drifting;
+    const btn = document.getElementById('driftBtn');
+    btn.setAttribute('aria-pressed', drifting);
+    btn.textContent = drifting ? 'Stop drift' : 'Drift';
+    if (drifting) driftTick();
+    else cancelAnimationFrame(driftId);
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    rotation = -Math.PI / 2;
+    moonRotation = 0;
+    zodiacRotation = 0;
+    planetRotation = 0;
+    draw();
+  });
+
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    const next = selected < 0 ? sectors.length - 1 : (selected - 1 + sectors.length) % sectors.length;
+    showInfo(next);
+    // gentle rotate toward it
+    const slice = (Math.PI * 2) / sectors.length;
+    rotation = -Math.PI / 2 - next * slice;
+    draw();
+  });
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    const next = selected < 0 ? 0 : (selected + 1) % sectors.length;
+    showInfo(next);
+    const slice = (Math.PI * 2) / sectors.length;
+    rotation = -Math.PI / 2 - next * slice;
+    draw();
+  });
+
+  document.getElementById('viewWheel')?.addEventListener('click', () => {
+    document.body.classList.remove('view-book');
+    document.getElementById('viewWheel').setAttribute('aria-pressed', 'true');
+    document.getElementById('viewBook').setAttribute('aria-pressed', 'false');
+    document.getElementById('wheel-app')?.scrollIntoView({ behavior: 'smooth' });
+  });
+  document.getElementById('viewBook')?.addEventListener('click', () => {
+    document.body.classList.add('view-book');
+    document.getElementById('viewBook').setAttribute('aria-pressed', 'true');
+    document.getElementById('viewWheel').setAttribute('aria-pressed', 'false');
+    const book = document.getElementById('book');
+    if (book) book.open = true;
+    book?.scrollIntoView({ behavior: 'smooth' });
+  });
+  if (location.hash === '#book') document.getElementById('viewBook')?.click();
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    const root = document.documentElement;
+    const dark = root.classList.toggle('dark');
+    try {
+      const s = JSON.parse(localStorage.getItem('readerSettings') || '{}') || {};
+      s.theme = dark ? 'dark' : 'light';
+      localStorage.setItem('readerSettings', JSON.stringify(s));
+    } catch (e) {}
+  });
+
+  // keyboard
+  canvas.addEventListener('keydown', (e) => {
+    const step = (Math.PI * 2) / 32;
+    if (e.key === 'ArrowLeft') { rotation -= step; draw(); }
+    if (e.key === 'ArrowRight') { rotation += step; draw(); }
+    if (e.key === 'Enter' || e.key === ' ') { showInfo(selected >= 0 ? selected : -1); }
+  });
+  canvas.tabIndex = 0;
+
+  // Dynamic 13 moons for any year (synodic month approximation from known 2026 epoch)
+  function getFullMoonsForYear(year) {
+    // Known full moon: 2026-01-03 10:03 UTC ≈ JD or simple day offset
+    const epoch = new Date(Date.UTC(2026, 0, 3, 10, 3));
+    const synodic = 29.53058867; // days
+    const names = ['Wolf','Snow','Worm','Pink','Flower','Strawberry','Buck','Sturgeon','Harvest','Hunter’s','Beaver','Cold'];
+    const signs = ['Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces','Aries','Taurus','Gemini'];
+    const moons = [];
+    // Search a window around the year
+    for (let i = -20; i < 40; i++) {
+      const d = new Date(epoch.getTime() + i * synodic * 86400000);
+      if (d.getUTCFullYear() === year) {
+        moons.push(d);
+      }
+    }
+    moons.sort((a,b) => a - b);
+    // Detect Blue Moon (second in same month) and Harvest (nearest Sep equinox ~22-23)
+    const result = moons.map((d, idx) => {
+      const month = d.getUTCMonth();
+      let name = names[month] || 'Full Moon';
+      let note = '';
+      // Blue Moon: second full moon in calendar month
+      const sameMonth = moons.filter(m => m.getUTCMonth() === month && m.getUTCFullYear() === year);
+      if (sameMonth.length > 1 && d.getTime() === sameMonth[1].getTime()) {
+        name = 'Blue Moon';
+        note = 'Second full moon in the month';
+      }
+      // Harvest Moon: full moon nearest September equinox
+      const equinox = new Date(Date.UTC(year, 8, 22, 12)); // approx
+      const dist = Math.abs(d - equinox);
+      const isHarvest = moons.every(m => Math.abs(m - equinox) >= dist - 86400000);
+      if (isHarvest && month >= 8 && month <= 9) {
+        name = 'Harvest Moon';
+        note = (note ? note + '; ' : '') + 'Nearest September equinox';
+      }
+      const sign = signs[month % 12];
+      return {
+        n: String(idx + 1),
+        name,
+        date: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }),
+        sign,
+        note,
+        raw: d
+      };
+    });
+    return result;
+  }
+
+  function renderMoons(year) {
+    const moonTracker = document.getElementById('moon-tracker');
+    if (!moonTracker) return;
+    moonTracker.innerHTML = '';
+    const moons = getFullMoonsForYear(year);
+    const heading = document.querySelector('#sys-heading')?.parentElement?.querySelector('h3');
+    // Update the descriptive paragraph if present
+    const p = document.querySelector('.systems p');
+    if (p && p.textContent.includes('full moons')) {
+      p.innerHTML = `There are <strong>${moons.length} full moons in ${year}</strong>. Traditional North American almanac names with approximate dates. Click any numbered moon for details. Harvest Moon = nearest the September equinox; Blue Moon = second full moon in a calendar month.`;
+    }
+    moons.forEach((m) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = m.n;
+      btn.title = m.name + ' · ' + m.date;
+      btn.style.minWidth = '2.2rem';
+      btn.style.padding = '0.25rem 0.4rem';
+      btn.addEventListener('click', () => {
+        btn.setAttribute('aria-pressed', btn.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+        const extra = m.note ? '\n' + m.note : '';
+        alert(m.name + '\n' + m.date + ' · approx. ' + m.sign + extra + '\n\nTraditional almanac name. Dates are approximate (synodic month from 2026 epoch). Rename for your land if you wish.');
+      });
+      moonTracker.appendChild(btn);
+    });
+  }
+
+  // Year controls
+  const yearControls = document.createElement('div');
+  yearControls.style.margin = '0.5rem 0';
+  yearControls.innerHTML = `
+    <label for="moonYear">Year: </label>
+    <button type="button" id="prevYear">−</button>
+    <input id="moonYear" type="number" value="${new Date().getFullYear()}" min="1900" max="2200" style="width:5rem;text-align:center;">
+    <button type="button" id="nextYear">+</button>
+  `;
+  const trackerParent = document.getElementById('moon-tracker')?.parentElement;
+  if (trackerParent) trackerParent.insertBefore(yearControls, document.getElementById('moon-tracker'));
+
+  document.getElementById('prevYear')?.addEventListener('click', () => {
+    const inp = document.getElementById('moonYear');
+    inp.value = parseInt(inp.value, 10) - 1;
+    renderMoons(parseInt(inp.value, 10));
+  });
+  document.getElementById('nextYear')?.addEventListener('click', () => {
+    const inp = document.getElementById('moonYear');
+    inp.value = parseInt(inp.value, 10) + 1;
+    renderMoons(parseInt(inp.value, 10));
+  });
+  document.getElementById('moonYear')?.addEventListener('change', (e) => {
+    renderMoons(parseInt(e.target.value, 10) || new Date().getFullYear());
+  });
+
+  // Knowledge graph
+  const kgNodes = [
+    { id: 'cross', label: 'Crossroads', x: 400, y: 210, type: 'core' },
+    { id: 'earth', label: 'Earth', x: 180, y: 120, type: 'element' },
+    { id: 'air', label: 'Air', x: 620, y: 120, type: 'element' },
+    { id: 'fire', label: 'Fire', x: 620, y: 300, type: 'element' },
+    { id: 'water', label: 'Water', x: 180, y: 300, type: 'element' },
+    { id: 'spirit', label: 'Spirit', x: 400, y: 80, type: 'element' },
+    { id: 'dead', label: 'Season of the Dead', x: 120, y: 210, type: 'season' },
+    { id: 'solstice', label: 'Winter Turning', x: 250, y: 50, type: 'season' },
+    { id: 'dirt', label: 'Hands in Dirt', x: 550, y: 50, type: 'season' },
+    { id: 'abundance', label: 'Abundance', x: 680, y: 210, type: 'season' },
+    { id: 'moons', label: '13 Moons', x: 400, y: 350, type: 'moon' },
+    { id: 'psalm', label: 'Psalm 91', x: 100, y: 350, type: 'tool' },
+    { id: 'offer', label: 'Plain Offerings', x: 700, y: 350, type: 'tool' }
+  ];
+  const kgLinks = [
+    ['cross','earth'],['cross','air'],['cross','fire'],['cross','water'],['cross','spirit'],
+    ['cross','dead'],['cross','solstice'],['cross','dirt'],['cross','abundance'],
+    ['cross','moons'],['dead','psalm'],['earth','dirt'],['fire','abundance'],
+    ['water','dead'],['spirit','moons'],['offer','cross'],['offer','earth'],['psalm','cross']
+  ];
+  const colors = { core: '#e9d5ff', element: '#c4b5fd', season: '#fbbf24', moon: '#a78bfa', tool: '#86efac' };
+
+  function drawKG(highlight) {
+    const svg = document.getElementById('kg');
+    if (!svg) return;
+    svg.innerHTML = '';
+    const ns = 'http://www.w3.org/2000/svg';
+    kgLinks.forEach(([a,b]) => {
+      const na = kgNodes.find(n => n.id === a);
+      const nb = kgNodes.find(n => n.id === b);
+      if (!na || !nb) return;
+      const line = document.createElementNS(ns, 'line');
+      line.setAttribute('x1', na.x); line.setAttribute('y1', na.y);
+      line.setAttribute('x2', nb.x); line.setAttribute('y2', nb.y);
+      line.setAttribute('stroke', highlight && (a === highlight || b === highlight) ? '#fbbf24' : 'rgba(196,181,253,0.35)');
+      line.setAttribute('stroke-width', highlight && (a === highlight || b === highlight) ? '2.5' : '1');
+      svg.appendChild(line);
+    });
+    kgNodes.forEach(n => {
+      const g = document.createElementNS(ns, 'g');
+      g.style.cursor = 'pointer';
+      const c = document.createElementNS(ns, 'circle');
+      c.setAttribute('cx', n.x); c.setAttribute('cy', n.y);
+      c.setAttribute('r', n.type === 'core' ? 28 : 22);
+      c.setAttribute('fill', highlight === n.id ? '#fbbf24' : colors[n.type] || '#c4b5fd');
+      c.setAttribute('stroke', '#0a0614');
+      c.setAttribute('stroke-width', '2');
+      const t = document.createElementNS(ns, 'text');
+      t.setAttribute('x', n.x); t.setAttribute('y', n.y + 4);
+      t.setAttribute('text-anchor', 'middle');
+      t.setAttribute('fill', '#0a0614');
+      t.setAttribute('font-size', '9');
+      t.setAttribute('font-family', 'Georgia, serif');
+      t.textContent = n.label;
+      g.appendChild(c); g.appendChild(t);
+      g.addEventListener('click', () => {
+        drawKG(n.id);
+        const info = document.getElementById('kg-info');
+        if (info) info.textContent = n.label + ' — connected to: ' + kgLinks.filter(l => l.includes(n.id)).map(l => l.find(x => x !== n.id)).map(id => kgNodes.find(nn => nn.id === id)?.label).filter(Boolean).join(', ');
+      });
+      svg.appendChild(g);
+    });
+  }
+  drawKG();
+
+  renderMoons(new Date().getFullYear());
+
+  draw();
+  showInfo(-1);
+  </script>
+</body>
+</html>

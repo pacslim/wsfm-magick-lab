@@ -1,0 +1,4029 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+
+<title>Symbolic Focus Studio</title>
+
+<style>
+:root {
+  --bg:#071017;
+  --panel:#0d1a24;
+  --panel2:#102431;
+  --text:#eaf7f7;
+  --muted:#9eb7bd;
+  --line:#294553;
+  --accent:#4fe0c1;
+  --accent2:#8ba8ff;
+  --danger:#ff7f8a;
+  --warning:#ffd166;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  background:
+    radial-gradient(circle at 80% 0,#17334a 0,transparent 35%),
+    var(--bg);
+  color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font:inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  color:var(--text);
+  background:#091720;
+  border:1px solid var(--line);
+  border-radius:8px;
+}
+
+button {
+  cursor:pointer;
+  padding:.65rem .85rem;
+  font-weight:700;
+}
+
+button:hover {
+  border-color:var(--accent);
+}
+
+input,
+select,
+textarea {
+  width:100%;
+  padding:.6rem;
+}
+
+textarea {
+  min-height:80px;
+  resize:vertical;
+}
+
+header {
+  position:sticky;
+  top:0;
+  z-index:10;
+
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+
+  padding:.8rem 1rem;
+
+  background:#071017ee;
+  border-bottom:1px solid var(--line);
+}
+
+h1 {
+  margin:0;
+  font-size:1.1rem;
+}
+
+.subtitle {
+  color:var(--muted);
+  font-size:.8rem;
+}
+
+.notice {
+  max-width:1500px;
+  margin:1rem auto;
+  padding:.8rem 1rem;
+
+  background:#2a2412;
+  border:1px solid #77662f;
+  border-radius:12px;
+
+  color:#ffe8a6;
+}
+
+.layout {
+  max-width:1500px;
+  margin:auto;
+  padding:0 1rem 2rem;
+
+  display:grid;
+  grid-template-columns:280px minmax(450px,1fr) 320px;
+  gap:1rem;
+}
+
+.card {
+  background:linear-gradient(180deg,#10212c,#0b1821);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:1rem;
+}
+
+.stack {
+  display:grid;
+  gap:.75rem;
+}
+
+.row {
+  display:flex;
+  gap:.5rem;
+  flex-wrap:wrap;
+  align-items:center;
+}
+
+.grid2 {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:.7rem;
+}
+
+label {
+  display:block;
+  font-weight:700;
+  font-size:.85rem;
+  margin-bottom:.3rem;
+}
+
+.hint {
+  color:var(--muted);
+  font-size:.78rem;
+}
+
+.primary {
+  background:var(--accent);
+  color:#03211b;
+  border-color:transparent;
+}
+
+.danger {
+  color:#ffdce0;
+  border-color:#75404a;
+}
+
+.tabs {
+  display:flex;
+  gap:.4rem;
+  flex-wrap:wrap;
+  margin-bottom:1rem;
+}
+
+.tab.active {
+  background:var(--accent2);
+  color:#07101c;
+}
+
+.panel-list,
+.history,
+.sequence-list {
+  display:grid;
+  gap:.5rem;
+  max-height:300px;
+  overflow:auto;
+}
+
+.panel-item,
+.history-item,
+.sequence-item {
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:.6rem;
+  background:#091720;
+}
+
+.panel-item.active {
+  border-color:var(--accent);
+}
+
+.panel-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:.5rem;
+}
+
+.progress {
+  height:5px;
+  background:#1d3945;
+  border-radius:99px;
+  overflow:hidden;
+  margin-top:.4rem;
+}
+
+.progress span {
+  display:block;
+  height:100%;
+  background:var(--accent);
+}
+
+.rates {
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:.4rem;
+}
+
+.rate {
+  text-align:center;
+  padding:.6rem .2rem;
+  background:#07151d;
+  border:1px solid var(--line);
+  border-radius:8px;
+  font-variant-numeric:tabular-nums;
+}
+
+.stage {
+  position:relative;
+  aspect-ratio:16/10;
+  overflow:hidden;
+
+  background:#03080c;
+  border:1px solid var(--line);
+  border-radius:14px;
+}
+
+canvas {
+  width:100%;
+  height:100%;
+  display:block;
+}
+
+.overlay {
+  position:absolute;
+  inset:0;
+
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+
+  padding:.8rem;
+
+  pointer-events:none;
+}
+
+.statusline {
+  display:flex;
+  justify-content:space-between;
+  gap:.5rem;
+}
+
+.pill {
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+
+  padding:.3rem .55rem;
+
+  background:#061218cc;
+  border:1px solid #45616d;
+  border-radius:999px;
+
+  font-size:.78rem;
+}
+
+.timer {
+  text-align:center;
+  font-size:clamp(1.5rem,5vw,3.2rem);
+  font-weight:800;
+  letter-spacing:.06em;
+}
+
+.session-title {
+  text-align:center;
+  color:#dff;
+}
+
+.controls {
+  display:flex;
+  justify-content:center;
+  gap:.6rem;
+  flex-wrap:wrap;
+
+  margin-top:.8rem;
+}
+
+.image-preview {
+  height:150px;
+
+  display:grid;
+  place-items:center;
+
+  overflow:hidden;
+
+  border:1px dashed #466473;
+  border-radius:10px;
+
+  color:var(--muted);
+}
+
+.image-preview img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.mode-note {
+  border-left:3px solid var(--accent2);
+  padding:.6rem;
+
+  background:#0a1822;
+  color:#cfe0e4;
+
+  font-size:.82rem;
+}
+
+footer {
+  max-width:1500px;
+  margin:auto;
+  padding:1rem;
+
+  color:var(--muted);
+  font-size:.8rem;
+}
+
+dialog {
+  max-width:650px;
+  width:calc(100% - 2rem);
+
+  background:var(--panel);
+  color:var(--text);
+
+  border:1px solid var(--line);
+  border-radius:14px;
+
+  padding:1rem;
+}
+
+dialog::backdrop {
+  background:#000a;
+}
+
+@media(max-width:1100px) {
+  .layout {
+    grid-template-columns:280px 1fr;
+  }
+
+  .right {
+    grid-column:1/-1;
+  }
+}
+
+@media(max-width:760px) {
+  .layout {
+    display:block;
+  }
+
+  .card {
+    margin-bottom:1rem;
+  }
+
+  .grid2 {
+    grid-template-columns:1fr;
+  }
+
+  .rates {
+    grid-template-columns:repeat(3,1fr);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h1>◇ Symbolic Focus Studio</h1>
+    <div class="subtitle">
+      Radionics &amp; psionics-inspired symbolic workspace
+    </div>
+  </div>
+
+  <div class="row">
+    <button id="aboutButton">About</button>
+    <button id="exportButton">Export</button>
+    <button id="importButton">Import</button>
+
+    <input
+      id="importFile"
+      type="file"
+      accept=".json,application/json"
+      hidden
+    >
+  </div>
+</header>
+
+<div class="notice">
+  <strong>Symbolic / experimental practice only.</strong>
+  This application is designed for intention setting, meditation,
+  visualization, journaling and creative experimentation.
+  Radionics and psionics effects are not scientifically established.
+  Nothing in this application should be interpreted as medical,
+  psychological, financial or physical treatment or transmission.
+</div>
+
+<main class="layout">
+
+<!-- LEFT -->
+
+<aside class="card stack">
+
+  <div class="panel-head">
+    <strong>Session Panels</strong>
+    <button id="addPanel">+ Add</button>
+  </div>
+
+  <div id="panelList" class="panel-list"></div>
+
+  <div class="row">
+    <button id="duplicatePanel">Duplicate</button>
+    <button id="deletePanel" class="danger">Delete</button>
+  </div>
+
+  <hr style="width:100%;border:0;border-top:1px solid var(--line)">
+
+  <strong>Presets</strong>
+
+  <input
+    id="presetName"
+    placeholder="Preset name"
+  >
+
+  <button id="savePreset">
+    Save current panel
+  </button>
+
+  <select id="presetSelect">
+    <option value="">No presets</option>
+  </select>
+
+  <div class="row">
+    <button id="loadPreset">Load</button>
+    <button id="deletePreset" class="danger">Delete</button>
+  </div>
+
+  <div id="storageStatus" class="hint"></div>
+
+</aside>
+
+<!-- CENTER -->
+
+<section class="stack">
+
+<div class="card">
+
+<div class="tabs">
+  <button class="tab active" data-tab="setup">Setup</button>
+  <button class="tab" data-tab="rates">Rates</button>
+  <button class="tab" data-tab="visual">Visual &amp; Audio</button>
+  <button class="tab" data-tab="reflection">Reflection</button>
+</div>
+
+<!-- SETUP -->
+
+<div id="tab-setup" class="tabpage stack">
+
+<div class="grid2">
+
+<div>
+<label for="panelName">Panel name</label>
+<input id="panelName">
+</div>
+
+<div>
+<label for="mode">Practice mode</label>
+
+<select id="mode">
+<option>Radionics-inspired</option>
+<option>Psionics: receptive focus</option>
+<option>Psionics: active imagery</option>
+<option>Hybrid symbolic</option>
+</select>
+
+</div>
+
+</div>
+
+<div id="modeNote" class="mode-note"></div>
+
+<div>
+<label for="witness">Witness / Focus</label>
+
+<input
+  id="witness"
+  placeholder="Self, project, object or consenting participant"
+>
+
+<div class="hint">
+A symbolic reference for the session.
+</div>
+</div>
+
+<div>
+<label for="intention">Intention / Trend</label>
+
+<textarea
+  id="intention"
+  placeholder="Write the intention or focus of this session."
+></textarea>
+</div>
+
+<div>
+<label for="actionAnchor">Reality Anchor</label>
+
+<input
+  id="actionAnchor"
+  placeholder="One practical action I will take after this session"
+>
+
+<div class="hint">
+Connect the symbolic session to something practical you control.
+</div>
+</div>
+
+<div class="grid2">
+
+<div>
+<label for="duration">Duration in seconds</label>
+
+<input
+  id="duration"
+  type="number"
+  min="5"
+  max="86400"
+  value="300"
+>
+</div>
+
+<div>
+<label for="color">Session color</label>
+<input id="color" type="color" value="#4fe0c1">
+</div>
+
+</div>
+
+<label>
+<input
+  id="consent"
+  type="checkbox"
+  style="width:auto"
+>
+I confirm this session concerns myself, my own project,
+or an explicitly consenting participant.
+</label>
+
+</div>
+
+<!-- RATES -->
+
+<div id="tab-rates" class="tabpage stack" hidden>
+
+<div class="grid2">
+
+<div>
+<label for="rateMethod">Symbolic rate method</label>
+
+<select id="rateMethod">
+<option value="deterministic">Deterministic from text</option>
+<option value="random">Browser random</option>
+<option value="manual">Manual</option>
+</select>
+</div>
+
+<div>
+<label for="rateBase">Rate base</label>
+
+<select id="rateBase">
+<option value="10">Base 10</option>
+<option value="12">Base 12</option>
+<option value="44">Base 44</option>
+<option value="336">Base 336</option>
+</select>
+</div>
+
+</div>
+
+<div>
+<label for="manualRates">Manual rate</label>
+
+<input
+  id="manualRates"
+  placeholder="Example: 3 7 1 9 4 2"
+>
+</div>
+
+<button id="generateRates" class="primary">
+Generate / Set Symbolic Rate
+</button>
+
+<div id="rateDisplay" class="rates"></div>
+
+<div class="hint">
+Rates are symbolic session values only.
+They do not measure a person, condition, environment or energy.
+</div>
+
+</div>
+
+<!-- VISUAL -->
+
+<div id="tab-visual" class="tabpage stack" hidden>
+
+<div class="grid2">
+
+<div>
+<label for="visualStyle">Visual style</label>
+
+<select id="visualStyle">
+<option value="mandala">Mandala</option>
+<option value="orbit">Orbital Field</option>
+<option value="sigil">Generated Sigil</option>
+<option value="grid">Psychotronic Grid</option>
+</select>
+</div>
+
+<div>
+<label for="motion">Motion</label>
+
+<input
+  id="motion"
+  type="range"
+  min="0"
+  max="100"
+  value="55"
+>
+</div>
+
+</div>
+
+<div class="grid2">
+
+<div>
+
+<label for="imageFile">
+Witness / Symbol Image
+</label>
+
+<input
+  id="imageFile"
+  type="file"
+  accept="image/*"
+>
+
+<button id="clearImage">
+Clear image
+</button>
+
+</div>
+
+<div
+  id="imagePreview"
+  class="image-preview"
+>
+No image selected
+</div>
+
+</div>
+
+<div class="grid2">
+
+<div>
+
+<label for="waveform">
+Generated tone
+</label>
+
+<select id="waveform">
+<option value="off">Off</option>
+<option value="sine">Sine</option>
+<option value="triangle">Triangle</option>
+<option value="sawtooth">Sawtooth</option>
+</select>
+
+</div>
+
+<div>
+
+<label for="frequency">
+Frequency Hz
+</label>
+
+<input
+  id="frequency"
+  type="number"
+  min="40"
+  max="1200"
+  value="220"
+>
+
+</div>
+
+</div>
+
+<div>
+
+<label for="volume">
+Volume
+</label>
+
+<input
+  id="volume"
+  type="range"
+  min="0"
+  max="20"
+  value="4"
+>
+
+</div>
+
+<div>
+
+<label for="audioFile">
+Optional local ambient audio
+</label>
+
+<input
+  id="audioFile"
+  type="file"
+  accept="audio/*"
+>
+
+<audio
+  id="audioPlayer"
+  controls
+  loop
+  style="width:100%;margin-top:.5rem"
+></audio>
+
+</div>
+
+</div>
+
+<!-- REFLECTION -->
+
+<div
+  id="tab-reflection"
+  class="tabpage stack"
+  hidden
+>
+
+<div>
+
+<label for="beforeNote">
+Before session
+</label>
+
+<textarea
+  id="beforeNote"
+  placeholder="What am I noticing before the session?"
+></textarea>
+
+</div>
+
+<div>
+
+<label for="afterNote">
+After session
+</label>
+
+<textarea
+  id="afterNote"
+  placeholder="What changed in my attention? What practical step comes next?"
+></textarea>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- STAGE -->
+
+<div class="card">
+
+<div class="stage">
+
+<canvas
+  id="canvas"
+  width="960"
+  height="600"
+></canvas>
+
+<div class="overlay">
+
+<div class="statusline">
+
+<span class="pill" id="statusPill">
+Ready
+</span>
+
+<span class="pill" id="modePill">
+Hybrid symbolic
+</span>
+
+</div>
+
+<div>
+
+<div
+  id="timer"
+  class="timer"
+>
+05:00
+</div>
+
+<div
+  id="sessionTitle"
+  class="session-title"
+>
+Define a focus and intention
+</div>
+
+</div>
+
+<div class="statusline">
+
+<span
+  id="ratePill"
+  class="pill"
+>
+Rate: —
+</span>
+
+<span
+  id="progressPill"
+  class="pill"
+>
+0%
+</span>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="controls">
+
+<button id="setButton">
+SET symbolic matrix
+</button>
+
+<button
+  id="startButton"
+  class="primary"
+>
+START focus session
+</button>
+
+<button id="pauseButton">
+Pause
+</button>
+
+<button
+  id="stopButton"
+  class="danger"
+>
+Stop
+</button>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- RIGHT -->
+
+<aside class="right stack">
+
+<div class="card stack">
+
+<div class="panel-head">
+
+<strong>
+Programmable Sequence
+</strong>
+
+<button id="addSequenceStep">
++ Current Panel
+</button>
+
+</div>
+
+<div class="grid2">
+
+<div>
+
+<label for="sequenceGap">
+Gap seconds
+</label>
+
+<input
+  id="sequenceGap"
+  type="number"
+  min="0"
+  value="3"
+>
+
+</div>
+
+<div>
+
+<label for="sequenceRepeats">
+Repeats
+</label>
+
+<input
+  id="sequenceRepeats"
+  type="number"
+  min="1"
+  max="20"
+  value="1"
+>
+
+</div>
+
+</div>
+
+<div
+  id="sequenceList"
+  class="sequence-list"
+></div>
+
+<div class="row">
+
+<button
+  id="runSequence"
+  class="primary"
+>
+Run Sequence
+</button>
+
+<button
+  id="stopSequence"
+  class="danger"
+>
+Stop
+</button>
+
+</div>
+
+</div>
+
+<div class="card stack">
+
+<div class="panel-head">
+
+<strong>
+Session History
+</strong>
+
+<button
+  id="clearHistory"
+  class="danger"
+>
+Clear
+</button>
+
+</div>
+
+<div
+  id="history"
+  class="history"
+></div>
+
+</div>
+
+<div class="card stack">
+
+<strong>
+Local Data
+</strong>
+
+<div class="hint">
+Panels, presets, rates, notes and history are stored
+in browser storage when available.
+Use Export for portable backups.
+</div>
+
+<button
+  id="clearAll"
+  class="danger"
+>
+Erase all app data
+</button>
+
+</div>
+
+</aside>
+
+</main>
+
+<footer>
+Historical terms such as witness, trend, rate, SET and broadcast
+are used as interface metaphors. Starting a session performs only
+local timing, visualization, audio and journaling.
+</footer>
+
+<dialog id="aboutDialog">
+
+<h2>Symbolic Focus Studio</h2>
+
+<p>
+This application combines interface ideas associated with
+historical radionics, CyberShaman-style software,
+manifestor applications and psionics-themed systems.
+</p>
+
+<p>
+They are implemented here as symbolic tools for:
+</p>
+
+<ul>
+<li>focused attention</li>
+<li>meditation</li>
+<li>visualization</li>
+<li>creative experimentation</li>
+<li>journaling</li>
+<li>planning</li>
+<li>mental rehearsal</li>
+</ul>
+
+<p>
+The application does not claim paranormal transmission,
+remote influence, diagnosis or treatment.
+</p>
+
+<form method="dialog">
+<button class="primary">
+Close
+</button>
+</form>
+
+</dialog>
+
+<script>
+"use strict";
+
+(() => {
+
+const STORAGE_KEY = "symbolic-focus-studio-v2";
+
+const $ = selector =>
+  document.querySelector(selector);
+
+const $$ = selector =>
+  [...document.querySelectorAll(selector)];
+
+function uid() {
+
+  if (crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+
+  return (
+    Date.now().toString(36) +
+    Math.random().toString(36).slice(2)
+  );
+}
+
+function clamp(value,min,max) {
+
+  value = Number(value) || 0;
+
+  return Math.min(
+    max,
+    Math.max(min,value)
+  );
+}
+
+function newPanel(number=1) {
+
+  return {
+
+    id:uid(),
+
+    name:`Panel ${number}`,
+
+    mode:"Hybrid symbolic",
+
+    witness:"",
+
+    intention:"",
+
+    actionAnchor:"",
+
+    duration:300,
+
+    remaining:300,
+
+    color:"#4fe0c1",
+
+    consent:false,
+
+    rateMethod:"deterministic",
+
+    rateBase:10,
+
+    manualRates:"",
+
+    rates:[],
+
+    visualStyle:"mandala",
+
+    motion:55,
+
+    imageData:"",
+
+    imageName:"",
+
+    waveform:"off",
+
+    frequency:220,
+
+    volume:4,
+
+    beforeNote:"",
+
+    afterNote:"",
+
+    status:"ready",
+
+    startedAt:null,
+
+    runDuration:null
+  };
+}
+
+let state = {
+
+  panels:[
+    newPanel(1),
+    newPanel(2),
+    newPanel(3)
+  ],
+
+  activeId:null,
+
+  presets:[],
+
+  history:[],
+
+  sequence:[]
+};
+
+state.activeId =
+  state.panels[0].id;
+
+const timers =
+  new Map();
+
+const audioNodes =
+  new Map();
+
+const localAudio =
+  new Map();
+
+let sequenceToken = 0;
+
+const modeDescriptions = {
+
+  "Radionics-inspired":
+    "Witness → intention → symbolic rate → timed focus session.",
+
+  "Psionics: receptive focus":
+    "Quiet observation, imagery and journaling. No claim of extrasensory perception.",
+
+  "Psionics: active imagery":
+    "Constructive mental rehearsal focused on actions you control.",
+
+  "Hybrid symbolic":
+    "Combines witness, intention, symbolic rates, imagery, sound and reflection."
+};
+
+function activePanel() {
+
+  return (
+    state.panels.find(
+      panel =>
+        panel.id === state.activeId
+    ) ||
+    state.panels[0]
+  );
+}
+
+function save() {
+
+  try {
+
+    const copy =
+      JSON.parse(
+        JSON.stringify(state)
+      );
+
+    copy.panels.forEach(panel => {
+
+      panel.status = "ready";
+
+      panel.startedAt = null;
+
+      panel.runDuration = null;
+
+      panel.remaining =
+        panel.duration;
+    });
+
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(copy)
+    );
+
+    $("#storageStatus").textContent =
+      "Autosave available";
+
+  } catch(error) {
+
+    $("#storageStatus").textContent =
+      "Browser storage unavailable. Use Export.";
+  }
+}
+
+function load() {
+
+  try {
+
+    const raw =
+      localStorage.getItem(
+        STORAGE_KEY
+      );
+
+    if (!raw) {
+      return;
+    }
+
+    const loaded =
+      JSON.parse(raw);
+
+    if (
+      loaded &&
+      Array.isArray(loaded.panels) &&
+      loaded.panels.length
+    ) {
+
+      state = loaded;
+
+      state.panels.forEach(panel => {
+
+        panel.status = "ready";
+
+        panel.startedAt = null;
+
+        panel.runDuration = null;
+
+        panel.remaining =
+          Number(panel.duration) || 300;
+      });
+
+      if (
+        !state.panels.some(
+          panel =>
+            panel.id === state.activeId
+        )
+      ) {
+
+        state.activeId =
+          state.panels[0].id;
+      }
+
+      state.presets =
+        state.presets || [];
+
+      state.history =
+        state.history || [];
+
+      state.sequence =
+        state.sequence || [];
+    }
+
+  } catch(error) {
+
+    console.warn(
+      "Could not load saved state.",
+      error
+    );
+  }
+}
+
+function formatTime(seconds) {
+
+  seconds =
+    Math.max(
+      0,
+      Math.ceil(seconds)
+    );
+
+  const hours =
+    Math.floor(
+      seconds / 3600
+    );
+
+  const minutes =
+    Math.floor(
+      (seconds % 3600) / 60
+    );
+
+  const secs =
+    seconds % 60;
+
+  if (hours) {
+
+    return (
+      hours +
+      ":" +
+      String(minutes).padStart(2,"0") +
+      ":" +
+      String(secs).padStart(2,"0")
+    );
+  }
+
+  return (
+    String(minutes).padStart(2,"0") +
+    ":" +
+    String(secs).padStart(2,"0")
+  );
+}
+
+function hash32(text) {
+
+  let hash =
+    2166136261;
+
+  for (
+    let i=0;
+    i<text.length;
+    i++
+  ) {
+
+    hash ^=
+      text.charCodeAt(i);
+
+    hash =
+      Math.imul(
+        hash,
+        16777619
+      );
+  }
+
+  return hash >>> 0;
+}
+
+function seededRandom(seed) {
+
+  return function() {
+
+    seed |= 0;
+
+    seed =
+      seed +
+      0x6D2B79F5 |
+      0;
+
+    let t =
+      Math.imul(
+        seed ^ seed >>> 15,
+        1 | seed
+      );
+
+    t =
+      t +
+      Math.imul(
+        t ^ t >>> 7,
+        61 | t
+      ) ^
+      t;
+
+    return (
+      (
+        t ^ t >>> 14
+      ) >>> 0
+    ) /
+    4294967296;
+  };
+}
+
+function generateRates() {
+
+  const panel =
+    activePanel();
+
+  const base =
+    Number(
+      panel.rateBase
+    ) || 10;
+
+  let values = [];
+
+  if (
+    panel.rateMethod ===
+    "manual"
+  ) {
+
+    values =
+      panel.manualRates
+      .split(/[\s,;|/-]+/)
+      .filter(Boolean)
+      .slice(0,6)
+      .map(value => {
+
+        let number =
+          Math.floor(
+            Number(value) || 0
+          );
+
+        return (
+          (
+            number % base
+          ) +
+          base
+        ) % base;
+      });
+
+    while (
+      values.length < 6
+    ) {
+
+      values.push(0);
+    }
+
+  } else if (
+    panel.rateMethod ===
+    "random"
+  ) {
+
+    const random =
+      new Uint32Array(6);
+
+    crypto.getRandomValues(
+      random
+    );
+
+    values =
+      [...random].map(
+        value =>
+          value % base
+      );
+
+  } else {
+
+    const seed =
+      hash32(
+        [
+          panel.witness,
+          panel.intention,
+          panel.mode,
+          panel.rateBase
+        ].join("|")
+      );
+
+    const random =
+      seededRandom(seed);
+
+    values =
+      Array.from(
+        {length:6},
+        () =>
+          Math.floor(
+            random() * base
+          )
+      );
+  }
+
+  panel.rates =
+    values;
+
+  save();
+
+  renderRates();
+
+  updateStage();
+}
+
+function renderRates() {
+
+  const panel =
+    activePanel();
+
+  const container =
+    $("#rateDisplay");
+
+  container.innerHTML = "";
+
+  const values =
+    panel.rates.length
+    ? panel.rates
+    : ["—","—","—","—","—","—"];
+
+  values.forEach(value => {
+
+    const element =
+      document.createElement(
+        "div"
+      );
+
+    element.className =
+      "rate";
+
+    element.textContent =
+      value;
+
+    container.appendChild(
+      element
+    );
+  });
+}
+
+function renderPanels() {
+
+  const container =
+    $("#panelList");
+
+  container.innerHTML = "";
+
+  state.panels.forEach(panel => {
+
+    const item =
+      document.createElement(
+        "div"
+      );
+
+    item.className =
+      "panel-item" +
+      (
+        panel.id ===
+        state.activeId
+        ? " active"
+        : ""
+      );
+
+    const head =
+      document.createElement(
+        "div"
+      );
+
+    head.className =
+      "panel-head";
+
+    const button =
+      document.createElement(
+        "button"
+      );
+
+    button.textContent =
+      panel.name;
+
+    button.onclick =
+      () => {
+
+        state.activeId =
+          panel.id;
+
+        render();
+      };
+
+    const status =
+      document.createElement(
+        "span"
+      );
+
+    status.className =
+      "hint";
+
+    status.textContent =
+      panel.status;
+
+    head.append(
+      button,
+      status
+    );
+
+    const progress =
+      document.createElement(
+        "div"
+      );
+
+    progress.className =
+      "progress";
+
+    const fill =
+      document.createElement(
+        "span"
+      );
+
+    const percent =
+      panel.duration
+      ? 100 *
+        (
+          1 -
+          panel.remaining /
+          panel.duration
+        )
+      : 0;
+
+    fill.style.width =
+      clamp(
+        percent,
+        0,
+        100
+      ) + "%";
+
+    progress.appendChild(
+      fill
+    );
+
+    item.append(
+      head,
+      progress
+    );
+
+    container.appendChild(
+      item
+    );
+  });
+}
+
+function renderForm() {
+
+  const panel =
+    activePanel();
+
+  $("#panelName").value =
+    panel.name;
+
+  $("#mode").value =
+    panel.mode;
+
+  $("#witness").value =
+    panel.witness;
+
+  $("#intention").value =
+    panel.intention;
+
+  $("#actionAnchor").value =
+    panel.actionAnchor;
+
+  $("#duration").value =
+    panel.duration;
+
+  $("#color").value =
+    panel.color;
+
+  $("#consent").checked =
+    panel.consent;
+
+  $("#rateMethod").value =
+    panel.rateMethod;
+
+  $("#rateBase").value =
+    panel.rateBase;
+
+  $("#manualRates").value =
+    panel.manualRates;
+
+  $("#visualStyle").value =
+    panel.visualStyle;
+
+  $("#motion").value =
+    panel.motion;
+
+  $("#waveform").value =
+    panel.waveform;
+
+  $("#frequency").value =
+    panel.frequency;
+
+  $("#volume").value =
+    panel.volume;
+
+  $("#beforeNote").value =
+    panel.beforeNote;
+
+  $("#afterNote").value =
+    panel.afterNote;
+
+  $("#modeNote").textContent =
+    modeDescriptions[
+      panel.mode
+    ] || "";
+
+  $("#modePill").textContent =
+    panel.mode;
+
+  const preview =
+    $("#imagePreview");
+
+  preview.innerHTML = "";
+
+  if (
+    panel.imageData
+  ) {
+
+    const image =
+      document.createElement(
+        "img"
+      );
+
+    image.src =
+      panel.imageData;
+
+    image.alt =
+      panel.imageName ||
+      "Selected symbolic image";
+
+    preview.appendChild(
+      image
+    );
+
+  } else {
+
+    preview.textContent =
+      "No image selected";
+  }
+
+  const audio =
+    localAudio.get(
+      panel.id
+    );
+
+  const player =
+    $("#audioPlayer");
+
+  if (audio) {
+
+    if (
+      player.src !==
+      audio.url
+    ) {
+
+      player.src =
+        audio.url;
+    }
+
+  } else {
+
+    player.removeAttribute(
+      "src"
+    );
+  }
+}
+
+function updateStage() {
+
+  const panel =
+    activePanel();
+
+  $("#timer").textContent =
+    formatTime(
+      panel.remaining
+    );
+
+  $("#sessionTitle").textContent =
+    panel.intention ||
+    "Define a focus and intention";
+
+  $("#statusPill").textContent =
+    panel.status === "running"
+    ? "Running"
+    : panel.status === "paused"
+    ? "Paused"
+    : "Ready";
+
+  $("#modePill").textContent =
+    panel.mode;
+
+  $("#ratePill").textContent =
+    "Rate: " +
+    (
+      panel.rates.length
+      ? panel.rates.join("·")
+      : "—"
+    );
+
+  const percent =
+    panel.duration
+    ? Math.round(
+        100 *
+        (
+          1 -
+          panel.remaining /
+          panel.duration
+        )
+      )
+    : 0;
+
+  $("#progressPill").textContent =
+    clamp(
+      percent,
+      0,
+      100
+    ) + "%";
+
+  renderPanels();
+}
+
+function renderPresets() {
+
+  const select =
+    $("#presetSelect");
+
+  select.innerHTML = "";
+
+  if (
+    !state.presets.length
+  ) {
+
+    select.add(
+      new Option(
+        "No presets",
+        ""
+      )
+    );
+
+    return;
+  }
+
+  state.presets.forEach(
+    preset => {
+
+      select.add(
+        new Option(
+          preset.name,
+          preset.id
+        )
+      );
+    }
+  );
+}
+
+function renderSequence() {
+
+  const container =
+    $("#sequenceList");
+
+  container.innerHTML = "";
+
+  if (
+    !state.sequence.length
+  ) {
+
+    container.innerHTML =
+      '<div class="hint">No sequence steps.</div>';
+
+    return;
+  }
+
+  state.sequence.forEach(
+    (step,index) => {
+
+      const panel =
+        state.panels.find(
+          item =>
+            item.id ===
+            step.panelId
+        );
+
+      const item =
+        document.createElement(
+          "div"
+        );
+
+      item.className =
+        "sequence-item";
+
+      const title =
+        document.createElement(
+          "strong"
+        );
+
+      title.textContent =
+        `${index+1}. ${
+          panel
+          ? panel.name
+          : "Missing panel"
+        }`;
+
+      const duration =
+        document.createElement(
+          "input"
+        );
+
+      duration.type =
+        "number";
+
+      duration.min =
+        "5";
+
+      duration.value =
+        step.duration;
+
+      duration.onchange =
+        () => {
+
+          step.duration =
+            clamp(
+              duration.value,
+              5,
+              86400
+            );
+
+          save();
+        };
+
+      const remove =
+        document.createElement(
+          "button"
+        );
+
+      remove.textContent =
+        "Remove";
+
+      remove.onclick =
+        () => {
+
+          state.sequence.splice(
+            index,
+            1
+          );
+
+          save();
+
+          renderSequence();
+        };
+
+      item.append(
+        title,
+        duration,
+        remove
+      );
+
+      container.appendChild(
+        item
+      );
+    }
+  );
+}
+
+function renderHistory() {
+
+  const container =
+    $("#history");
+
+  container.innerHTML = "";
+
+  if (
+    !state.history.length
+  ) {
+
+    container.innerHTML =
+      '<div class="hint">No sessions recorded yet.</div>';
+
+    return;
+  }
+
+  state.history
+  .slice(0,50)
+  .forEach(entry => {
+
+    const item =
+      document.createElement(
+        "div"
+      );
+
+    item.className =
+      "history-item";
+
+    const title =
+      document.createElement(
+        "strong"
+      );
+
+    title.textContent =
+      (
+        entry.completed
+        ? "Completed — "
+        : "Stopped — "
+      ) +
+      entry.panel;
+
+    const time =
+      document.createElement(
+        "div"
+      );
+
+    time.className =
+      "hint";
+
+    time.textContent =
+      new Date(
+        entry.ended
+      ).toLocaleString();
+
+    const action =
+      document.createElement(
+        "div"
+      );
+
+    action.textContent =
+      entry.action
+      ? "Next: " +
+        entry.action
+      : "No reality anchor recorded.";
+
+    item.append(
+      title,
+      time,
+      action
+    );
+
+    container.appendChild(
+      item
+    );
+  });
+}
+
+function render() {
+
+  renderPanels();
+
+  renderForm();
+
+  renderRates();
+
+  renderPresets();
+
+  renderSequence();
+
+  renderHistory();
+
+  updateStage();
+}
+
+function bindField(
+  id,
+  property,
+  transform =
+    value => value
+) {
+
+  $(id).addEventListener(
+    "input",
+    event => {
+
+      const panel =
+        activePanel();
+
+      let value;
+
+      if (
+        event.target.type ===
+        "checkbox"
+      ) {
+
+        value =
+          event.target.checked;
+
+      } else {
+
+        value =
+          event.target.value;
+      }
+
+      panel[property] =
+        transform(value);
+
+      if (
+        property ===
+        "duration" &&
+        panel.status ===
+        "ready"
+      ) {
+
+        panel.remaining =
+          panel.duration;
+      }
+
+      save();
+
+      updateStage();
+
+      if (
+        property ===
+        "mode"
+      ) {
+
+        $("#modeNote").textContent =
+          modeDescriptions[
+            panel.mode
+          ];
+      }
+    }
+  );
+}
+
+bindField(
+  "#panelName",
+  "name"
+);
+
+bindField(
+  "#mode",
+  "mode"
+);
+
+bindField(
+  "#witness",
+  "witness"
+);
+
+bindField(
+  "#intention",
+  "intention"
+);
+
+bindField(
+  "#actionAnchor",
+  "actionAnchor"
+);
+
+bindField(
+  "#duration",
+  "duration",
+  value =>
+    clamp(
+      value,
+      5,
+      86400
+    )
+);
+
+bindField(
+  "#color",
+  "color"
+);
+
+bindField(
+  "#consent",
+  "consent",
+  Boolean
+);
+
+bindField(
+  "#rateMethod",
+  "rateMethod"
+);
+
+bindField(
+  "#rateBase",
+  "rateBase",
+  Number
+);
+
+bindField(
+  "#manualRates",
+  "manualRates"
+);
+
+bindField(
+  "#visualStyle",
+  "visualStyle"
+);
+
+bindField(
+  "#motion",
+  "motion",
+  Number
+);
+
+bindField(
+  "#waveform",
+  "waveform"
+);
+
+bindField(
+  "#frequency",
+  "frequency",
+  value =>
+    clamp(
+      value,
+      40,
+      1200
+    )
+);
+
+bindField(
+  "#volume",
+  "volume",
+  value =>
+    clamp(
+      value,
+      0,
+      20
+    )
+);
+
+bindField(
+  "#beforeNote",
+  "beforeNote"
+);
+
+bindField(
+  "#afterNote",
+  "afterNote"
+);
+
+function startAudio(panel) {
+
+  stopAudio(
+    panel.id
+  );
+
+  if (
+    panel.waveform !==
+    "off"
+  ) {
+
+    const AudioContext =
+      window.AudioContext ||
+      window.webkitAudioContext;
+
+    if (
+      AudioContext
+    ) {
+
+      const context =
+        new AudioContext();
+
+      const oscillator =
+        context.createOscillator();
+
+      const gain =
+        context.createGain();
+
+      oscillator.type =
+        panel.waveform;
+
+      oscillator.frequency.value =
+        clamp(
+          panel.frequency,
+          40,
+          1200
+        );
+
+      gain.gain.value =
+        clamp(
+          panel.volume,
+          0,
+          20
+        ) /
+        100;
+
+      oscillator
+      .connect(gain)
+      .connect(
+        context.destination
+      );
+
+      oscillator.start();
+
+      audioNodes.set(
+        panel.id,
+        {
+          context,
+          oscillator
+        }
+      );
+    }
+  }
+
+  const local =
+    localAudio.get(
+      panel.id
+    );
+
+  if (
+    local &&
+    panel.id ===
+    activePanel().id
+  ) {
+
+    const player =
+      $("#audioPlayer");
+
+    player.volume =
+      clamp(
+        panel.volume,
+        0,
+        20
+      ) /
+      20;
+
+    player.play()
+    .catch(() => {});
+  }
+}
+
+function stopAudio(panelId) {
+
+  const node =
+    audioNodes.get(
+      panelId
+    );
+
+  if (node) {
+
+    try {
+
+      node.oscillator.stop();
+
+      node.context.close();
+
+    } catch(error) {}
+
+    audioNodes.delete(
+      panelId
+    );
+  }
+
+  if (
+    activePanel().id ===
+    panelId
+  ) {
+
+    const player =
+      $("#audioPlayer");
+
+    player.pause();
+
+    try {
+      player.currentTime = 0;
+    } catch(error) {}
+  }
+}
+
+function startPanel(
+  panel =
+    activePanel(),
+  durationOverride =
+    null
+) {
+
+  if (
+    !panel.consent
+  ) {
+
+    alert(
+      "Confirm the consent / self-directed-use statement before starting."
+    );
+
+    return false;
+  }
+
+  if (
+    !panel.intention.trim()
+  ) {
+
+    alert(
+      "Enter an intention before starting."
+    );
+
+    return false;
+  }
+
+  if (
+    !panel.rates.length
+  ) {
+
+    generateRates();
+  }
+
+  const duration =
+    durationOverride ||
+    panel.duration;
+
+  panel.runDuration =
+    duration;
+
+  panel.remaining =
+    duration;
+
+  panel.startedAt =
+    Date.now();
+
+  panel.status =
+    "running";
+
+  startAudio(
+    panel
+  );
+
+  clearInterval(
+    timers.get(
+      panel.id
+    )
+  );
+
+  const timer =
+    setInterval(
+      () => {
+
+        const elapsed =
+          (
+            Date.now() -
+            panel.startedAt
+          ) /
+          1000;
+
+        panel.remaining =
+          Math.max(
+            0,
+            duration -
+            elapsed
+          );
+
+        updateStage();
+
+        if (
+          panel.remaining <= 0
+        ) {
+
+          finishPanel(
+            panel,
+            true
+          );
+        }
+
+      },
+      200
+    );
+
+  timers.set(
+    panel.id,
+    timer
+  );
+
+  save();
+
+  return true;
+}
+
+function pausePanel(
+  panel =
+    activePanel()
+) {
+
+  if (
+    panel.status !==
+    "running"
+  ) {
+
+    return;
+  }
+
+  clearInterval(
+    timers.get(
+      panel.id
+    )
+  );
+
+  timers.delete(
+    panel.id
+  );
+
+  panel.duration =
+    Math.max(
+      5,
+      Math.ceil(
+        panel.remaining
+      )
+    );
+
+  panel.status =
+    "paused";
+
+  stopAudio(
+    panel.id
+  );
+
+  save();
+
+  updateStage();
+}
+
+function finishPanel(
+  panel =
+    activePanel(),
+  completed =
+    false
+) {
+
+  if (
+    panel.status ===
+    "ready"
+  ) {
+
+    return;
+  }
+
+  clearInterval(
+    timers.get(
+      panel.id
+    )
+  );
+
+  timers.delete(
+    panel.id
+  );
+
+  stopAudio(
+    panel.id
+  );
+
+  const runDuration =
+    panel.runDuration ||
+    panel.duration;
+
+  const elapsed =
+    panel.startedAt
+    ? Math.min(
+        runDuration,
+        Math.max(
+          0,
+          (
+            Date.now() -
+            panel.startedAt
+          ) /
+          1000
+        )
+      )
+    : 0;
+
+  state.history.unshift({
+
+    id:uid(),
+
+    panel:
+      panel.name,
+
+    mode:
+      panel.mode,
+
+    ended:
+      new Date()
+      .toISOString(),
+
+    duration:
+      Math.round(
+        elapsed
+      ),
+
+    completed,
+
+    action:
+      panel.actionAnchor,
+
+    after:
+      panel.afterNote
+  });
+
+  state.history =
+    state.history.slice(
+      0,
+      200
+    );
+
+  panel.status =
+    "ready";
+
+  panel.startedAt =
+    null;
+
+  panel.runDuration =
+    null;
+
+  panel.remaining =
+    panel.duration;
+
+  save();
+
+  render();
+}
+
+async function runSequence() {
+
+  if (
+    !state.sequence.length
+  ) {
+
+    alert(
+      "Add at least one sequence step."
+    );
+
+    return;
+  }
+
+  const token =
+    ++sequenceToken;
+
+  const gap =
+    clamp(
+      $("#sequenceGap").value,
+      0,
+      3600
+    );
+
+  const repeats =
+    clamp(
+      $("#sequenceRepeats").value,
+      1,
+      20
+    );
+
+  for (
+    let repeat=0;
+    repeat<repeats;
+    repeat++
+  ) {
+
+    for (
+      const step of
+      state.sequence
+    ) {
+
+      if (
+        token !==
+        sequenceToken
+      ) {
+
+        return;
+      }
+
+      const panel =
+        state.panels.find(
+          item =>
+            item.id ===
+            step.panelId
+        );
+
+      if (!panel) {
+        continue;
+      }
+
+      state.activeId =
+        panel.id;
+
+      render();
+
+      const started =
+        startPanel(
+          panel,
+          step.duration
+        );
+
+      if (!started) {
+        return;
+      }
+
+      await new Promise(
+        resolve => {
+
+          const check =
+            setInterval(
+              () => {
+
+                if (
+                  token !==
+                  sequenceToken ||
+                  panel.status ===
+                  "ready"
+                ) {
+
+                  clearInterval(
+                    check
+                  );
+
+                  resolve();
+                }
+
+              },
+              250
+            );
+        }
+      );
+
+      if (
+        gap &&
+        token ===
+        sequenceToken
+      ) {
+
+        await new Promise(
+          resolve =>
+            setTimeout(
+              resolve,
+              gap * 1000
+            )
+        );
+      }
+    }
+  }
+}
+
+$("#generateRates").onclick =
+  generateRates;
+
+$("#setButton").onclick =
+  () => {
+
+    generateRates();
+
+    alert(
+      "Symbolic matrix prepared locally."
+    );
+  };
+
+$("#startButton").onclick =
+  () =>
+    startPanel();
+
+$("#pauseButton").onclick =
+  () =>
+    pausePanel();
+
+$("#stopButton").onclick =
+  () =>
+    finishPanel(
+      activePanel(),
+      false
+    );
+
+$("#addPanel").onclick =
+  () => {
+
+    if (
+      state.panels.length >= 8
+    ) {
+
+      alert(
+        "Maximum eight panels."
+      );
+
+      return;
+    }
+
+    const panel =
+      newPanel(
+        state.panels.length +
+        1
+      );
+
+    state.panels.push(
+      panel
+    );
+
+    state.activeId =
+      panel.id;
+
+    save();
+
+    render();
+  };
+
+$("#duplicatePanel").onclick =
+  () => {
+
+    if (
+      state.panels.length >= 8
+    ) {
+
+      alert(
+        "Maximum eight panels."
+      );
+
+      return;
+    }
+
+    const source =
+      activePanel();
+
+    const copy =
+      JSON.parse(
+        JSON.stringify(
+          source
+        )
+      );
+
+    copy.id =
+      uid();
+
+    copy.name =
+      source.name +
+      " copy";
+
+    copy.status =
+      "ready";
+
+    copy.startedAt =
+      null;
+
+    copy.runDuration =
+      null;
+
+    copy.remaining =
+      copy.duration;
+
+    state.panels.push(
+      copy
+    );
+
+    state.activeId =
+      copy.id;
+
+    save();
+
+    render();
+  };
+
+$("#deletePanel").onclick =
+  () => {
+
+    if (
+      state.panels.length === 1
+    ) {
+
+      alert(
+        "Keep at least one panel."
+      );
+
+      return;
+    }
+
+    const id =
+      activePanel().id;
+
+    state.panels =
+      state.panels.filter(
+        panel =>
+          panel.id !== id
+      );
+
+    state.sequence =
+      state.sequence.filter(
+        step =>
+          step.panelId !== id
+      );
+
+    state.activeId =
+      state.panels[0].id;
+
+    save();
+
+    render();
+  };
+
+$("#savePreset").onclick =
+  () => {
+
+    const panel =
+      JSON.parse(
+        JSON.stringify(
+          activePanel()
+        )
+      );
+
+    panel.status =
+      "ready";
+
+    panel.startedAt =
+      null;
+
+    panel.runDuration =
+      null;
+
+    panel.remaining =
+      panel.duration;
+
+    state.presets.unshift({
+
+      id:uid(),
+
+      name:
+        $("#presetName")
+        .value
+        .trim() ||
+        panel.name,
+
+      panel
+    });
+
+    save();
+
+    renderPresets();
+  };
+
+$("#loadPreset").onclick =
+  () => {
+
+    const preset =
+      state.presets.find(
+        item =>
+          item.id ===
+          $("#presetSelect").value
+      );
+
+    if (!preset) {
+      return;
+    }
+
+    const id =
+      activePanel().id;
+
+    const copy =
+      JSON.parse(
+        JSON.stringify(
+          preset.panel
+        )
+      );
+
+    copy.id =
+      id;
+
+    copy.status =
+      "ready";
+
+    copy.startedAt =
+      null;
+
+    copy.runDuration =
+      null;
+
+    copy.remaining =
+      copy.duration;
+
+    const index =
+      state.panels.findIndex(
+        panel =>
+          panel.id === id
+      );
+
+    state.panels[index] =
+      copy;
+
+    save();
+
+    render();
+  };
+
+$("#deletePreset").onclick =
+  () => {
+
+    const id =
+      $("#presetSelect").value;
+
+    state.presets =
+      state.presets.filter(
+        preset =>
+          preset.id !== id
+      );
+
+    save();
+
+    renderPresets();
+  };
+
+$("#addSequenceStep").onclick =
+  () => {
+
+    const panel =
+      activePanel();
+
+    state.sequence.push({
+
+      id:uid(),
+
+      panelId:
+        panel.id,
+
+      duration:
+        panel.duration
+    });
+
+    save();
+
+    renderSequence();
+  };
+
+$("#runSequence").onclick =
+  runSequence;
+
+$("#stopSequence").onclick =
+  () => {
+
+    sequenceToken++;
+
+    state.panels.forEach(
+      panel => {
+
+        if (
+          panel.status !==
+          "ready"
+        ) {
+
+          finishPanel(
+            panel,
+            false
+          );
+        }
+      }
+    );
+  };
+
+$("#clearHistory").onclick =
+  () => {
+
+    if (
+      confirm(
+        "Clear session history?"
+      )
+    ) {
+
+      state.history = [];
+
+      save();
+
+      renderHistory();
+    }
+  };
+
+$("#imageFile").onchange =
+  event => {
+
+    const file =
+      event.target.files[0];
+
+    if (
+      !file ||
+      !file.type.startsWith(
+        "image/"
+      )
+    ) {
+
+      return;
+    }
+
+    const reader =
+      new FileReader();
+
+    reader.onload =
+      () => {
+
+        const image =
+          new Image();
+
+        image.onload =
+          () => {
+
+            const max =
+              640;
+
+            const scale =
+              Math.min(
+                1,
+                max /
+                Math.max(
+                  image.width,
+                  image.height
+                )
+              );
+
+            const canvas =
+              document.createElement(
+                "canvas"
+              );
+
+            canvas.width =
+              Math.max(
+                1,
+                Math.round(
+                  image.width *
+                  scale
+                )
+              );
+
+            canvas.height =
+              Math.max(
+                1,
+                Math.round(
+                  image.height *
+                  scale
+                )
+              );
+
+            canvas
+            .getContext("2d")
+            .drawImage(
+              image,
+              0,
+              0,
+              canvas.width,
+              canvas.height
+            );
+
+            const panel =
+              activePanel();
+
+            panel.imageData =
+              canvas.toDataURL(
+                "image/jpeg",
+                .78
+              );
+
+            panel.imageName =
+              file.name;
+
+            save();
+
+            renderForm();
+          };
+
+        image.src =
+          reader.result;
+      };
+
+    reader.readAsDataURL(
+      file
+    );
+
+    event.target.value =
+      "";
+  };
+
+$("#clearImage").onclick =
+  () => {
+
+    const panel =
+      activePanel();
+
+    panel.imageData =
+      "";
+
+    panel.imageName =
+      "";
+
+    save();
+
+    renderForm();
+  };
+
+$("#audioFile").onchange =
+  event => {
+
+    const file =
+      event.target.files[0];
+
+    if (
+      !file ||
+      !file.type.startsWith(
+        "audio/"
+      )
+    ) {
+
+      return;
+    }
+
+    const panel =
+      activePanel();
+
+    const previous =
+      localAudio.get(
+        panel.id
+      );
+
+    if (previous) {
+
+      URL.revokeObjectURL(
+        previous.url
+      );
+    }
+
+    const url =
+      URL.createObjectURL(
+        file
+      );
+
+    localAudio.set(
+      panel.id,
+      {
+        url,
+        name:file.name
+      }
+    );
+
+    renderForm();
+
+    event.target.value =
+      "";
+  };
+
+$("#exportButton").onclick =
+  () => {
+
+    const blob =
+      new Blob(
+        [
+          JSON.stringify(
+            state,
+            null,
+            2
+          )
+        ],
+        {
+          type:
+            "application/json"
+        }
+      );
+
+    const url =
+      URL.createObjectURL(
+        blob
+      );
+
+    const link =
+      document.createElement(
+        "a"
+      );
+
+    link.href =
+      url;
+
+    link.download =
+      "symbolic-focus-studio-backup.json";
+
+    link.click();
+
+    setTimeout(
+      () =>
+        URL.revokeObjectURL(
+          url
+        ),
+      1000
+    );
+  };
+
+$("#importButton").onclick =
+  () =>
+    $("#importFile").click();
+
+$("#importFile").onchange =
+  event => {
+
+    const file =
+      event.target.files[0];
+
+    if (!file) {
+      return;
+    }
+
+    const reader =
+      new FileReader();
+
+    reader.onload =
+      () => {
+
+        try {
+
+          const imported =
+            JSON.parse(
+              reader.result
+            );
+
+          if (
+            !imported ||
+            !Array.isArray(
+              imported.panels
+            ) ||
+            !imported.panels.length
+          ) {
+
+            throw new Error(
+              "Invalid backup."
+            );
+          }
+
+          state =
+            imported;
+
+          state.panels.forEach(
+            panel => {
+
+              panel.status =
+                "ready";
+
+              panel.startedAt =
+                null;
+
+              panel.runDuration =
+                null;
+
+              panel.remaining =
+                panel.duration;
+            }
+          );
+
+          state.presets =
+            state.presets || [];
+
+          state.history =
+            state.history || [];
+
+          state.sequence =
+            state.sequence || [];
+
+          state.activeId =
+            state.panels[0].id;
+
+          save();
+
+          render();
+
+        } catch(error) {
+
+          alert(
+            "Could not import this backup."
+          );
+        }
+      };
+
+    reader.readAsText(
+      file
+    );
+
+    event.target.value =
+      "";
+  };
+
+$("#clearAll").onclick =
+  () => {
+
+    if (
+      !confirm(
+        "Erase all Symbolic Focus Studio data?"
+      )
+    ) {
+
+      return;
+    }
+
+    localStorage.removeItem(
+      STORAGE_KEY
+    );
+
+    state = {
+
+      panels:[
+        newPanel(1),
+        newPanel(2),
+        newPanel(3)
+      ],
+
+      activeId:null,
+
+      presets:[],
+
+      history:[],
+
+      sequence:[]
+    };
+
+    state.activeId =
+      state.panels[0].id;
+
+    render();
+  };
+
+$("#aboutButton").onclick =
+  () =>
+    $("#aboutDialog")
+    .showModal();
+
+$$(".tab").forEach(
+  button => {
+
+    button.onclick =
+      () => {
+
+        $$(".tab")
+        .forEach(
+          item =>
+            item.classList
+            .remove("active")
+        );
+
+        button.classList
+        .add("active");
+
+        $$(".tabpage")
+        .forEach(
+          page =>
+            page.hidden = true
+        );
+
+        $(
+          "#tab-" +
+          button.dataset.tab
+        ).hidden =
+          false;
+      };
+  }
+);
+
+/* =========================
+   CANVAS VISUAL ENGINE
+   ========================= */
+
+const canvas =
+  $("#canvas");
+
+const ctx =
+  canvas.getContext("2d");
+
+const imageCache =
+  new Map();
+
+function getPanelImage(
+  panel
+) {
+
+  if (
+    !panel.imageData
+  ) {
+
+    return null;
+  }
+
+  let image =
+    imageCache.get(
+      panel.id
+    );
+
+  if (
+    !image ||
+    image.src !==
+    panel.imageData
+  ) {
+
+    image =
+      new Image();
+
+    image.src =
+      panel.imageData;
+
+    imageCache.set(
+      panel.id,
+      image
+    );
+  }
+
+  return image;
+}
+
+function drawMandala(
+  panel,
+  time,
+  seed
+) {
+
+  const random =
+    seededRandom(seed);
+
+  const petals =
+    6 +
+    seed % 7;
+
+  for (
+    let ring=1;
+    ring<=6;
+    ring++
+  ) {
+
+    ctx.beginPath();
+
+    for (
+      let i=0;
+      i<=petals*2;
+      i++
+    ) {
+
+      const angle =
+        i *
+        Math.PI /
+        petals +
+        time *
+        (
+          ring % 2
+          ? 1
+          : -1
+        );
+
+      const radius =
+        ring * 34 +
+        15 *
+        Math.sin(
+          angle *
+          petals +
+          time * 4
+        );
+
+      const x =
+        Math.cos(angle) *
+        radius;
+
+      const y =
+        Math.sin(angle) *
+        radius;
+
+      if (i === 0) {
+
+        ctx.moveTo(
+          x,
+          y
+        );
+
+      } else {
+
+        ctx.lineTo(
+          x,
+          y
+        );
+      }
+    }
+
+    ctx.closePath();
+
+    ctx.globalAlpha =
+      .15 +
+      ring * .1;
+
+    ctx.stroke();
+  }
+}
+
+function drawOrbit(
+  panel,
+  time,
+  seed
+) {
+
+  const random =
+    seededRandom(seed);
+
+  for (
+    let i=0;
+    i<70;
+    i++
+  ) {
+
+    const angle =
+      random() *
+      Math.PI *
+      2 +
+      time *
+      (
+        .2 +
+        random()
+      );
+
+    const radius =
+      30 +
+      random() *
+      250;
+
+    const x =
+      Math.cos(angle) *
+      radius;
+
+    const y =
+      Math.sin(angle) *
+      radius *
+      .6;
+
+    ctx.globalAlpha =
+      .15 +
+      random() *
+      .7;
+
+    ctx.beginPath();
+
+    ctx.arc(
+      x,
+      y,
+      1 +
+      random() * 3,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.fill();
+  }
+
+  for (
+    let i=0;
+    i<5;
+    i++
+  ) {
+
+    ctx.globalAlpha =
+      .25;
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+      0,
+      0,
+      80 +
+      i * 42,
+      (
+        80 +
+        i * 42
+      ) *
+      .55,
+      time +
+      i * .4,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.stroke();
+  }
+}
+
+function drawSigil(
+  panel,
+  time,
+  seed
+) {
+
+  const random =
+    seededRandom(seed);
+
+  const rates =
+    panel.rates.length
+    ? panel.rates
+    : [1,2,3,4,5,6];
+
+  ctx.globalAlpha =
+    .8;
+
+  ctx.beginPath();
+
+  for (
+    let i=0;
+    i<14;
+    i++
+  ) {
+
+    const value =
+      rates[
+        i %
+        rates.length
+      ];
+
+    const angle =
+      (
+        value /
+        Math.max(
+          2,
+          panel.rateBase
+        )
+      ) *
+      Math.PI *
+      2 +
+      time;
+
+    const radius =
+      70 +
+      random() *
+      180;
+
+    const x =
+      Math.cos(angle) *
+      radius;
+
+    const y =
+      Math.sin(angle) *
+      radius;
+
+    if (i === 0) {
+
+      ctx.moveTo(
+        x,
+        y
+      );
+
+    } else {
+
+      ctx.lineTo(
+        x,
+        y
+      );
+    }
+  }
+
+  ctx.stroke();
+
+  ctx.globalAlpha =
+    .25;
+
+  for (
+    let i=0;
+    i<4;
+    i++
+  ) {
+
+    ctx.rotate(
+      Math.PI / 2
+    );
+
+    ctx.stroke();
+  }
+}
+
+function drawGrid(
+  panel,
+  time
+) {
+
+  ctx.globalAlpha =
+    .3;
+
+  for (
+    let x=-360;
+    x<=360;
+    x+=40
+  ) {
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+      x,
+      -300
+    );
+
+    ctx.lineTo(
+      -x,
+      300
+    );
+
+    ctx.stroke();
+  }
+
+  for (
+    let y=-260;
+    y<=260;
+    y+=40
+  ) {
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+      -480,
+      y
+    );
+
+    ctx.lineTo(
+      480,
+      -y
+    );
+
+    ctx.stroke();
+  }
+
+  ctx.rotate(time);
+
+  ctx.strokeRect(
+    -150,
+    -150,
+    300,
+    300
+  );
+
+  ctx.rotate(
+    Math.PI / 4
+  );
+
+  ctx.strokeRect(
+    -105,
+    -105,
+    210,
+    210
+  );
+}
+
+function animate(
+  timestamp
+) {
+
+  const panel =
+    activePanel();
+
+  const width =
+    canvas.width;
+
+  const height =
+    canvas.height;
+
+  ctx.fillStyle =
+    "#03080c";
+
+  ctx.fillRect(
+    0,
+    0,
+    width,
+    height
+  );
+
+  const seed =
+    hash32(
+      [
+        panel.witness,
+        panel.intention,
+        panel.rates.join(",")
+      ].join("|")
+    );
+
+  const reducedMotion =
+    window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+  const motion =
+    reducedMotion
+    ? 0
+    : panel.motion /
+      100;
+
+  const time =
+    timestamp *
+    .00025 *
+    motion;
+
+  ctx.save();
+
+  ctx.translate(
+    width / 2,
+    height / 2
+  );
+
+  const image =
+    getPanelImage(
+      panel
+    );
+
+  if (
+    image &&
+    image.complete
+  ) {
+
+    ctx.globalAlpha =
+      .15;
+
+    ctx.drawImage(
+      image,
+      -width/2,
+      -height/2,
+      width,
+      height
+    );
+  }
+
+  ctx.globalAlpha =
+    1;
+
+  ctx.strokeStyle =
+    panel.color;
+
+  ctx.fillStyle =
+    panel.color;
+
+  ctx.shadowColor =
+    panel.color;
+
+  ctx.shadowBlur =
+    12;
+
+  ctx.lineWidth =
+    1.4;
+
+  if (
+    panel.visualStyle ===
+    "mandala"
+  ) {
+
+    drawMandala(
+      panel,
+      time,
+      seed
+    );
+
+  } else if (
+    panel.visualStyle ===
+    "orbit"
+  ) {
+
+    drawOrbit(
+      panel,
+      time,
+      seed
+    );
+
+  } else if (
+    panel.visualStyle ===
+    "sigil"
+  ) {
+
+    drawSigil(
+      panel,
+      time,
+      seed
+    );
+
+  } else {
+
+    drawGrid(
+      panel,
+      time
+    );
+  }
+
+  ctx.restore();
+
+  requestAnimationFrame(
+    animate
+  );
+}
+
+/* =========================
+   KEYBOARD
+   ========================= */
+
+document.addEventListener(
+  "keydown",
+  event => {
+
+    if (
+      event.ctrlKey &&
+      event.key ===
+      "Enter"
+    ) {
+
+      event.preventDefault();
+
+      startPanel();
+    }
+
+    if (
+      event.key ===
+      "Escape" &&
+      !$("#aboutDialog").open
+    ) {
+
+      finishPanel(
+        activePanel(),
+        false
+      );
+    }
+  }
+);
+
+/* =========================
+   STARTUP
+   ========================= */
+
+load();
+
+render();
+
+requestAnimationFrame(
+  animate
+);
+
+})();
+</script>
+
+</body>
+</html>
