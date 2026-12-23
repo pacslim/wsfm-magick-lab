@@ -34,7 +34,12 @@ These apps are for study, art and reflection. They are not medical, psychologica
 - Other sources are named inside the apps.
 
 ## Licence
-No licence has been chosen yet. Use the tools freely; ask before you republish the code.
+Use, change and share it, also commercially, as long as you keep the credit.
+
+- **Code:** [MIT](LICENSE)
+- **Texts:** [CC BY 4.0](LICENSE-CC-BY). Credit: *Milscap, WSFM*
+
+**Not included:** work by others inside the apps, which keeps its own licence. See [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## Made by
 Milscap ([@RecognizesReal](https://x.com/RecognizesReal)) of Weird Science 'N Freakin' Magick (WSFM), with AI help. Part of the free tools shared with [The Fellowship of the Slop](https://pacslim.github.io/fellowship-of-the-slop-toolkit/).
