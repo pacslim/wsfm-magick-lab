@@ -33,6 +33,14 @@ These apps are for study, art and reflection. They are not medical, psychologica
 - The timing app uses SunCalc, Astronomy Engine, three.js and Tailwind CSS.
 - Other sources are named inside the apps.
 
+## And now, a word from our sponsor: us
+
+[![WSFM Magick Lab: a slime in a lab coat with candles, a potion and a glowing globe](https://pacslim.github.io/fellowship-of-the-slop-toolkit/images/ad-magick-lab.jpg)](https://pacslim.github.io/wsfm-magick-lab/)
+
+*Thirteen apps for stars, signs, sound and light. The crystal ball says you will click.*
+
+More adverts, all for free things, are on [the toolkit of the Fellowship of the Slop](https://pacslim.github.io/fellowship-of-the-slop-toolkit/#ads).
+
 ## Licence
 Use, change and share it, also commercially, as long as you keep the credit.
 
